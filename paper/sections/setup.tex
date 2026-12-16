@@ -4,7 +4,7 @@
 \subsection{Simulator and parameters}
 
 All experiments use ns-3.44 with the ns3-ai interface. Table~\ref{tab:config}
-lists the key parameters, naming the sweep wherever one chose the value; the
+lists the key parameters, naming the sweep wherever one chose the value. The
 full configuration ships with the artefact.
 
 \input{tables/tab_config}
@@ -12,10 +12,10 @@ full configuration ships with the artefact.
 \subsection{Seeds and protocol}
 
 Three disjoint seed sets are used, so no policy is evaluated on data that
-informed it: collection from $30000$, tuning on $80000$--$80014$, results on
-$90000$--$90049$.
+informed it. Collection runs from $30000$, tuning on $80000$--$80014$ and
+results on $90000$--$90049$.
 
-The fifty evaluation seeds are \emph{paired}: a seed fixes the traffic, the
+The fifty evaluation seeds are \emph{paired}. A seed fixes the traffic, the
 time of any load change and its multiplier, so every policy meets an identical
 environment. Pairing reduces the variance from those shared conditions, which
 lets fifty seeds resolve differences that would otherwise need many more.
@@ -30,5 +30,5 @@ The primary adaptive comparator is a hysteresis rule that raises the duty cycle
 when the observed backlog proxy crosses an upper threshold and lowers it below a
 lower one. Its thresholds, schedule pair and OFDMA mode come from a staged
 coordinate search on the tuning seeds, minimising energy subject to a service
-floor: mean throughput at least $95\,\%$ of the highest any candidate in that
+floor of mean throughput at least $95\,\%$ of the highest any candidate in that
 sweep achieves, so it cannot win by refusing traffic. The static baseline is chosen the same way.

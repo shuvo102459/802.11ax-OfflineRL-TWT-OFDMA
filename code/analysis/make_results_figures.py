@@ -258,43 +258,59 @@ def fig_ablation(tdir, out):
 def fig_training(cdir, out):
     # Side by side at DCOL, stacked at COL: two panels squeezed into half a
     # column each would leave the epoch axis unreadable.
+    # Three panels, because a reader asking whether this overfits needs the
+    # training split and the held-out split on the same epoch axis. Panel 0 is
+    # the only quantity measured on the TRAINING split; panels 1 and 2 are both
+    # measured on the held-out episodes. Training loss is normalised by each
+    # run's own first epoch, since five objectives on five scales share one
+    # axis and only the SHAPE is being compared.
     if WIDE:
-        fig, axes = plt.subplots(1, 2, figsize=(DCOL, 2.5))
+        fig, axes = plt.subplots(1, 3, figsize=(DCOL, 2.5))
     else:
-        fig, axes = plt.subplots(2, 1, figsize=(COL, 3.8))
+        # One shared epoch axis. Three separate ones would spend about
+        # 44 pt of a nine-page budget repeating the same ticks twice.
+        fig, axes = plt.subplots(3, 1, figsize=(COL, 3.95), sharex=True)
     for a in ORDER:
         fs = sorted(glob.glob(os.path.join(cdir, f"model_ms*_{a}_curve.npz")))
         if not fs:
             continue
+        tl = np.vstack([np.load(f, allow_pickle=True)["loss"] for f in fs])
+        tl = tl / tl[:, [0]]
         vr = np.vstack([np.load(f, allow_pickle=True)["val_reward_mean"] for f in fs])
         vq = np.vstack([np.load(f, allow_pickle=True)["val_q_mean"] for f in fs])
         ep = np.load(fs[0], allow_pickle=True)["epoch"]
-        for ax, M, lab in ((axes[0], vr, "validation reward"),
-                           (axes[1], vq, r"FQE value $\hat V$")):
+        for ax, M, lab in ((axes[0], tl, "training loss\n(/ its epoch 1)"),
+                           (axes[1], vr, "held-out reward"),
+                           (axes[2], vq, r"FQE value $\hat V$")):
             m, s = M.mean(0), M.std(0)
             ax.plot(ep, m, color=ALGO_C[a], lw=1.3, label=NM[a], zorder=3)
             ax.fill_between(ep, m - s, m + s, color=ALGO_C[a], alpha=0.14,
                             linewidth=0, zorder=2)
-            ax.set_xlabel("epoch"); ax.set_ylabel(lab)
+            ax.set_ylabel(lab, fontsize=6.6)
             ax.grid(color="#E8E8E8", lw=0.5); ax.set_axisbelow(True)
-    axes[0].annotate("mean $\\pm$ 1 s.d. over the 10 training seeds",
+    axes[-1].set_xlabel("epoch")
+    axes[0].set_yscale("log")
+    axes[0].set_title("training split", fontsize=6.2, color=OK["grey"], loc="right")
+    axes[1].set_title("held-out split", fontsize=6.2, color=OK["grey"], loc="right")
+    axes[1].annotate("mean $\\pm$ 1 s.d. over the 10 training seeds",
                      xy=(0.97, 0.04), xycoords="axes fraction", fontsize=6,
                      color=OK["grey"], ha="right")
     if WIDE:
-        axes[1].annotate("DDQN's value estimate saturates at the\n$\\pm 50$ target clip: the divergence that\nexplains its rank in Table II",
+        axes[2].annotate("DDQN's value estimate saturates at the\n$\\pm 50$ target clip: the divergence that\nexplains its rank in Table II",
                          xy=(55, 49), xytext=(78, 36), fontsize=6, color=OK["red"],
                          arrowprops=dict(arrowstyle="->", color=OK["red"], lw=0.8))
     else:
         # Shorter, and placed BELOW the saturated curve rather than to its
         # right, where one column leaves no room. The caption carries the
         # rest of the sentence.
-        axes[1].annotate("saturates at the $\\pm 50$ clip",
+        axes[2].annotate("saturates at the $\\pm 50$ clip",
                          xy=(60, 49), xytext=(84, 30), fontsize=6,
                          color=OK["red"], ha="center",
                          arrowprops=dict(arrowstyle="->", color=OK["red"], lw=0.8))
-    axes[1].legend(frameon=False, fontsize=6.4, ncol=2, loc="upper center",
-                   bbox_to_anchor=(0.5, -0.26), columnspacing=1.4)
-    axes[0].annotate("DDQN collapses at epoch ~40", xy=(42, -0.3), xytext=(60, 0.08),
+    # Below the shared x label, not on top of it.
+    axes[2].legend(frameon=False, fontsize=6.4, ncol=2, loc="upper center",
+                   bbox_to_anchor=(0.5, -0.42), columnspacing=1.4)
+    axes[1].annotate("DDQN collapses at epoch ~40", xy=(42, -0.3), xytext=(60, 0.08),
                      fontsize=6, color=OK["red"],
                      arrowprops=dict(arrowstyle="->", color=OK["red"], lw=0.8))
     fig.tight_layout()

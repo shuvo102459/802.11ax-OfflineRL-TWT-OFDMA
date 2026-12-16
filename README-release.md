@@ -134,9 +134,25 @@ figures/
   new/                        the six drawn for this one, all single column
     fig_pareto.*                energy against throughput, all fourteen arms
     fig_perfit.*                every trained fit, not a mean
-    fig_decomposition.*         which change moved Table II
+    fig_decomposition.*         which change moved Table II. RETIRED from the
+                                paper on 2026-12-15 for the SECON 9-page limit,
+                                by the author's decision. It was not found
+                                wrong. The result it draws still ships, in
+                                results/tables/table2_published_reeval.* and
+                                results/raw-evaluations/seeds10_published_reeval/,
+                                and check_claims.py now asserts its text is
+                                ABSENT from the paper rather than present, so
+                                the figure and the prose cannot drift apart.
     fig_ablation.*              the reward ablation on four metrics
-    fig_training.*              validation reward and FQE value against epoch
+    fig_training.*              three panels on one shared epoch axis: training
+                                loss (training split), held-out reward and FQE
+                                value (held-out split). Redrawn 2026-12-15 to
+                                show both splits, which the reviewers asked for.
+                                The two Q curves are NOT a train/test pair:
+                                train_offline.py's q_mean averages Q over all
+                                760 actions, val_q_mean takes Q at the logged
+                                action, so plotting them together would compare
+                                two different estimators.
     fig_reward_ablation.*       the four rewards (not used by the paper)
 
 data/
@@ -189,7 +205,9 @@ verify/
 ```bash
 PY=/home/shuvo/NS3-project/EHRL/bin/python3.11
 
-# 1. the claim verifier against the built paper -> 117 passed, 0 failed, 9 pages
+# 1. the claim verifier against the built paper -> 0 failed, 9 pages.
+#    It prints its own guard count; this file deliberately does not repeat it,
+#    because a hand-typed count here went stale at 117 while the real one was 139.
 $PY verify/check_claims.py paper/main.pdf
 
 # 1b. the same, for the claims about the DATA   -> 12 passed, 0 failed
@@ -235,6 +253,26 @@ fact and stay quiet on the same number quoted in the corrections section below,
 which exists to record what the withdrawn claim was. This matters because an earlier guard in this
 same file searched for a LaTeX-escaped string that `pdftotext` output can never
 contain, and so passed vacuously for weeks.
+
+The 14 guards added on 2026-12-16, for the claims the reviewer comments asked
+for, were negative-tested together: one scratch build with all of them perturbed
+at once, which fired 13 of the 14. The one that did not was labelled as a check
+on the Fig. 6 caption, but its needle, `held-out split`, is also drawn into
+`fig_training.pdf` as the middle panel's own axis title, so the figure satisfied
+it while the caption said something else. It is now two guards, one for the
+panel label and one for a phrase only the caption has, and each was failed
+separately: the panel guard against a build with the figure swapped out, the
+caption guard against a build with the phrase removed.
+
+**`pdftotext` drops the hyphen when a compound breaks across a line.** A guard on
+`instead of by advantage-weighted cloning` failed after an unrelated paragraph
+was reflowed, because the PDF then rendered `advantage-weighted` across a line
+break and the extracted text read `advantageweighted`. The claim had not
+changed. Every match against PDF-extracted text is now also tried with hyphens
+stripped from both sides, which rescues exactly that case and nothing else: a
+reworded claim, a dropped word and a replaced sentence all still fail. The same
+hyphen-blind view is applied to the ABSENT checks, where it makes them stricter,
+since a retracted phrase broken across a line would otherwise have slipped past.
 
 ---
 

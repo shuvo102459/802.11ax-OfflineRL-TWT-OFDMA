@@ -1,37 +1,41 @@
 \section{Related Work}
 
-\textbf{TWT scheduling.} TWT has been studied for IoT power
-saving~\cite{chen2019twt}, category-aware grouping~\cite{qiu2021category},
-latency-sensitive traffic~\cite{yang2021twt}; recent work treats the schedule itself as
-the object of optimisation~\cite{busacca2026twt}. Karaca~\cite{karaca2020joint}
-optimises the TWT mechanism jointly with scheduling, and Roy et
-al.~\cite{roy2023maximization} maximise timely throughput under TWT, allocating
-OFDMA resources \emph{within} an awake group. Both fix a policy by analysis or optimisation. We fit one to logged data
+\emph{TWT scheduling, with the OFDMA setting held fixed.} Work on TWT treats
+the schedule as the object to design, for IoT power saving~\cite{chen2019twt},
+category-aware grouping~\cite{qiu2021category} and latency-sensitive
+traffic~\cite{yang2021twt}, and recently as an optimisation in its own
+right~\cite{busacca2026twt}. Two papers reach across to OFDMA.
+Karaca~\cite{karaca2020joint} optimises the TWT mechanism jointly with
+scheduling, and Roy et al.~\cite{roy2023maximization} maximise timely
+throughput under TWT while allocating OFDMA resources inside an awake group.
+Both derive their policy from a model of the cell, by analysis or by
+optimisation. We have no such model, and fit a policy to logged behaviour
 instead.
 
-\textbf{Uplink OFDMA scheduling.} A separate line schedules OFDMA without TWT:
-deep RL for the OFDMA MAC~\cite{kotagiri2021distributed}, coexisting latency
+\emph{Uplink OFDMA scheduling, with the awake set taken as given.} The other
+line schedules OFDMA and leaves sleep outside the problem, with deep RL for the
+OFDMA MAC~\cite{kotagiri2021distributed}, coexisting latency
 classes~\cite{tan2024drl}, hierarchical RL for joint uplink OFDMA and
-MU-MIMO~\cite{noh2024joint}, multi-agent RL for uplink
-OFDMA~\cite{han2024multiagent,liu2025priority}. Objectives are mostly
-throughput or delay, though
-some include power~\cite{liu2025priority}; what none makes part of the control
-problem is station sleep. Both mechanisms do appear
-together~\cite{karaca2020joint,roy2023maximization}; what is absent is a
-station-energy account in which the OFDMA decision is controlled per decision
-rather than assumed available, and in which sleeping more competes in the same
-action space.
+MU-MIMO~\cite{noh2024joint}, and multi-agent RL for uplink
+OFDMA~\cite{han2024multiagent,liu2025priority}. Throughput or delay is the
+objective, with power entering one of them~\cite{liu2025priority}. A sleeping
+station cannot be solicited at all, so each of these schedulers optimises
+inside an awake set that something else decided.
 
-\textbf{Machine learning for Wi-Fi and radio resource management.} Online RL
-has been applied to contention-window control~\cite{wydmanski2021contention} and
-to the problems above, with live-network exploration the obstacle to deployment.
-Offline RL~\cite{levine2020offline} removes it and pays in distribution shift,
-addressed by conservative value estimation~\cite{kumar2020cql,kostrikov2022iql};
-its wireless applications concentrate on cellular resource
-management~\cite{yang2024offline,eldeeb2026marl}, where
-action spaces are modest. We combine offline learning with per-decision control
-of the scheduler and score it on station energy. Maksud and
-Carvalho~\cite{maksud2026drltwt} apply \emph{online} deep RL to dynamic TWT
-scheduling; this paper reuses their ns-3 scenario and energy accounting, adds
-the OFDMA bit and the grouping to the action, learns offline, and asks whether
-the result beats a tuned hand-designed controller.
+\emph{Offline RL, pointed elsewhere.} Online RL has been applied to
+contention-window control~\cite{wydmanski2021contention} and to the problems
+above, and in every case the agent explores on a live network. Offline
+RL~\cite{levine2020offline} removes the exploration and pays for it in
+distribution shift, which conservative value estimation
+addresses~\cite{kumar2020cql,kostrikov2022iql}. Its wireless applications are
+cellular resource management~\cite{yang2024offline,eldeeb2026marl}, where
+action spaces are small. Nearest to this paper, Maksud and
+Carvalho~\cite{maksud2026drltwt} learn dynamic TWT scheduling online and do not
+control OFDMA.
+
+So the gap is a specific one. Nothing above decides the wake schedule, the
+grouping and the uplink OFDMA bit in a single action, learns that decision from
+logged experience with no exploration in the cell, and then scores it on
+measured station energy against a tuned controller. This paper does that, on
+the ns-3 scenario and energy accounting of~\cite{maksud2026drltwt}, so the
+comparison starts from a published setup rather than one of our own.

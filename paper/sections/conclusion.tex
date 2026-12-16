@@ -7,7 +7,7 @@ $37.7\,\%$ against a tuned hand-designed controller at higher throughput,
 consistently over ten training runs, and no fixed schedule tested reaches that
 operating point. Trained on scheduler-matched logs three of the five methods
 beat the controller, IQL by the largest margin and by more than its worst fit
-costs; the two that do not are the two that leave uplink OFDMA enabled on about
+costs. The two that do not are the two that leave uplink OFDMA enabled on about
 half their decisions. Which fit is deployed still matters. Ranking checkpoints
 within a run, which we validate, is not the same problem as choosing among runs,
 which we do not.
@@ -15,12 +15,9 @@ Enabling the evaluated scheduler raised energy at every TWT configuration
 tested, and a learned policy and an independent coordinate search both disable
 it when free to choose.
 
-Four limits bound these claims. The topology is one $20$\,MHz basic service set,
+Three limits bound these claims. The topology is one $20$\,MHz basic service set,
 with solicitation sets of four and nine resource units. Station mix and traffic
 are identical across arms, so comparisons are internally controlled but not
 shown to transfer. Mean throughput and a backlog proxy do not establish that
-individual traffic classes are protected. And the cross-over of the two
-CQL variants is a property of how every arm is scored, not of the new logs: the
-corrected setting alone accounts for $95$ and $91\,\%$ of it
-(Sec.~\ref{sec:results}).
+individual traffic classes are protected.
 

@@ -3,7 +3,7 @@
 
 \subsection{State and reward}
 
-The state is $2 + 16\times 8 = 130$-dimensional: total throughput and a
+The state is $2 + 16\times 8 = 130$-dimensional. It holds total throughput and a
 proportional-fairness index, then per station throughput, normalised backlog,
 three buffer-occupancy indicators, energy efficiency, drops and energy drawn.
 Rates and indicators are window statistics, counts are deltas over the
@@ -13,7 +13,7 @@ time.
 The reward combines a per-station term and a fairness term. Each station
 contributes $r_i$, a weighted sum of $\tanh$-scaled throughput, energy
 efficiency and energy, a bonus for low buffer occupancy and a duty-cycle
-penalty; $r_{\mathrm{sum}} = \sum_i r_i$ over stations active in the window
+penalty. Then $r_{\mathrm{sum}} = \sum_i r_i$ over stations active in the window
 and $r_{\mathrm{fair}}$ is Jain's index over $\{r_i\}$. Energy enters
 separately and explicitly, replacing the saturated term we inherited:
 \begin{equation}
@@ -26,38 +26,37 @@ and $z(\cdot)$ subtracts the mean and divides by the standard deviation of that
 component on the training split alone. Each station contributes
 $r_i = 0.12\tanh(T_i/3.21) + 0.30\tanh(\eta_i/0.0245) + 0.08(1-b^{50}_i)
 -0.15\tanh(E_i/563.5) - 0.12\bar{b}_i - 0.10b^{95}_i - 0.06b^{75}_i
--0.10\tanh(d_i/448.2) - 0.08\tanh(\tau_i/20) - P(\delta_i)$, in throughput
+-0.10\tanh(d_i/448.2) - 0.08\tanh(\tau_i/20) - P(\delta_i)$ in throughput
 $T_i$ (Mb/s), energy efficiency $\eta_i$, energy $E_i$ (mJ), buffer occupancy
-$b_i$, drops $d_i$, timeouts $\tau_i$ and duty cycle $\delta_i$; the scales are
-data-driven and $P$ is zero below $\delta_i = 0.5$, rising to
+$b_i$, drops $d_i$, timeouts $\tau_i$ and duty cycle $\delta_i$, with
+data-driven scales and $P$ zero below $\delta_i = 0.5$, rising as
 $0.6(\delta_i-0.75)^2$ above $0.75$. A station counts as active when its
 \emph{demand} is positive, never by whether it was served, so a starved station
-cannot drop out of the measure. This is a weighted surrogate, not a constrained optimisation: throughput is an
-evaluation criterion, not a guaranteed floor on the learned policy.
+cannot drop out of the measure. This is a weighted surrogate, not a constrained
+optimisation. Throughput is an evaluation criterion, not a guaranteed floor on
+the learned policy.
 
-One defect is inherited and we flag it rather than hide it. In these runs
-$r_{\mathrm{fair}}$ is Jain's index over the signed $r_i$, and Jain's index is
-bounded in $[1/n,1]$ only for nonnegative arguments. The logged values reach
-$-0.067$ and fall below $1/n$ on $6.9\,\%$ of transitions, so on that range the
-quantity is not a fairness index: two equally starved stations at $r_i=-1$ would
-score a perfect $1$. The corrected basis is Jain's index over demand
-satisfaction, nonnegative by construction. The shipped dataset stores no
-per-station observations, so it cannot be recomputed, and the retrained results
-will carry the corrected basis instead.
+One defect is inherited and we flag it. Here $r_{\mathrm{fair}}$ is Jain's
+index over the \emph{signed} $r_i$, and Jain's index is bounded in $[1/n,1]$
+only for nonnegative arguments. Logged values reach $-0.067$ and fall below
+$1/n$ on $6.9\,\%$ of transitions, where the quantity is not a fairness index at
+all. Jain's index over demand satisfaction is the corrected basis, and
+Sec.~\ref{sec:results} measures per-class satisfaction directly.
 
 \subsection{Dataset and training}
 
 We log $2{,}406$ episodes, $101{,}052$ transitions (Alg.~\ref{alg:pipeline}).
 Each decision covers one $20$-beacon-interval window ($2.048$\,s). The logger
 draws a uniform action every tenth decision and holds it, so one action governs
-$20.5$\,s; in the logs the action changes only at decisions $10$, $20$, $30$ and
-$40$, in every episode. The hold is necessary: the
+$20.5$\,s, and in the logs the action changes only at decisions $10$, $20$, $30$
+and $40$, in every episode. The hold is necessary. The
 share of per-decision energy variance the schedule explains is $0.38$ under it
 and $0.0002$ without, since otherwise no schedule runs long enough for its
 steady-state effect to reach that window's delta. Uniform draws give broad
 nominal coverage but do not concentrate data on high-performing trajectories,
-consistent with behaviour cloning's weak performance here. Splits are by episode, never by transition: $2{,}045$ training ($85{,}890$
-transitions), $361$ held out ($15{,}162$). All $2{,}406$ episodes attempted
+consistent with behaviour cloning's weak performance here. Splits are by
+episode, never by transition, at $2{,}045$ training ($85{,}890$
+transitions) and $361$ held out ($15{,}162$). All $2{,}406$ episodes attempted
 returned data and all ran the full $42$ decisions, so none is dropped,
 truncated or filtered on. We train behaviour cloning, DQN+CQL,
 Double DQN, dueling DQN+CQL and
@@ -67,7 +66,7 @@ regression for $V_\psi$ and a SARSA-style target for $Q_\theta$ that never
 maximises over actions, and it departs from~\cite{kostrikov2022iql} in two ways
 we would rather state than let a reader assume. The policy is extracted by
 $\arg\max_a Q$ instead of by advantage-weighted cloning. And the two Polyak
-copies sit on the opposite sides: our Bellman target is
+copies sit on the opposite sides. Our Bellman target is
 $r + \gamma V_{\bar\psi}(s')$ and our expectile regression fits $V_\psi$ to the
 online $Q_\theta$, where that work uses the online $V_\psi$ in the target and
 the copy $Q_{\bar\theta}$ in the regression. These are variants, not
@@ -77,7 +76,7 @@ bound the extrapolation error on state--action pairs the logs cover thinly.
 Every method uses two hidden layers of $128$ units with Adam at
 $10^{-3}$, $\gamma = 0.95$, batch $512$ and Polyak target updates at
 $\tau = 0.005$, with Bellman targets clipped to $\pm 50$. The dueling variant
-splits the head into a scalar value and an advantage stream; IQL adds a scalar
+splits the head into a scalar value and an advantage stream, and IQL adds a scalar
 $V_\psi$ trained by expectile regression at $\tau = 0.7$. FQE uses the same
 width and discount, $30{,}000$ iterations, batch $512$ and a target refresh
 every $200$ steps.
@@ -85,13 +84,13 @@ every $200$ steps.
 \subsection{Checkpoint selection}
 
 Choosing which checkpoint to deploy is harder than it looks when the network is
-off limits. Importance sampling is weak, though not because the logger is biased: each
+off limits. Importance sampling is weak, though not because the logger is biased. Each
 draw is uniform, so a draw's propensity is exactly $1/760$. Because it redraws
 only every tenth decision, an episode carries about $4.2$ independent draws
 rather than $42$, and treating each decision as independent would overstate the
 effective sample size. The target
 is the problem. A deterministic greedy policy puts all mass on one action, so
-the overlap is tiny: tens of matching pairs among $15{,}162$ held-out
+the overlap is tiny, at tens of matching pairs among $15{,}162$ held-out
 transitions, and since equality of the index in Eq.~\ref{eq:action} misses encodings that
 alias onto the same configuration, even that is a lower bound. We rank by fitted Q evaluation~\cite{le2019fqe} on
 held-out episode starts and validate that ranking against the simulator.

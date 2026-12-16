@@ -3,16 +3,19 @@
 IEEE 802.11ax gives an access point two ways to cut the energy cost of
 battery-powered stations. Target Wake Time (TWT) schedules when each station
 wakes, so radios sleep between service
-periods~\cite{chen2019twt,qiu2021category}. Uplink OFDMA replaces contention
-with scheduled resource units, so several stations transmit at
-once~\cite{kotagiri2021distributed,han2024multiagent}. Both can reduce station energy under suitable conditions, and recent work
+periods~\cite{chen2019twt,qiu2021category}. Uplink OFDMA attacks a different cost.
+Under contention each station pays separately for channel access, and that
+overhead grows with the number of stations trying at once. OFDMA replaces those
+separate attempts with one trigger frame naming a set of stations and the
+resource unit each may use, so they reply together in a single
+exchange~\cite{kotagiri2021distributed,han2024multiagent}. Both can reduce station energy under suitable conditions, and recent work
 treats their configuration as a scheduling problem of its
 own~\cite{busacca2026twt,liu2025priority}.
 
 The two mechanisms are normally configured in isolation. TWT studies fix the
 OFDMA setting, and OFDMA studies fix or ignore the sleep
 schedule~\cite{karaca2020joint,noh2024joint}. Yet they compete for the same
-resource: a trigger frame is only useful to a station awake to receive it, so
+resource. A trigger frame is only useful to a station awake to receive it, so
 every OFDMA round draws on the airtime and the radio states TWT is trying to
 conserve.
 
@@ -48,9 +51,9 @@ and compared against hand-designed and non-adaptive baselines.
 
 Our contributions are the following.\footnote{\ifanon Code, the ns-3 scenario
 and the frozen results that generate every table and figure will be released
-publicly; the repository is withheld here because its name identifies the
+publicly. The repository is withheld here because its name identifies the
 authors.\else Code, the ns-3 scenario and the frozen results that generate every
-table and figure:
+table and figure are at
 \url{https://github.com/shuvo102459/802.11ax-OfflineRL-TWT-OFDMA}\fi}
 \begin{itemize}
 \item A policy learned without online interaction or expert-set thresholds that

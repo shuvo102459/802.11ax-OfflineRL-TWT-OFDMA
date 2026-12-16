@@ -125,6 +125,12 @@ ABSENT = [
     # they only looked for strings someone had thought to list. Every figure
     # that distinguishes the two datasets is now guarded.
     ("stale dataset size 100,235",        "100,235"),
+    # The review template for the abstract quoted 35.6 % energy and 8.0 %
+    # throughput, both from the withdrawn v7 draft. 35.6 is covered above by
+    # "by 35.6"; 8.0 appears nowhere in the current paper, so ban it outright
+    # in the throughput phrasings the template used.
+    ("stale 8.0 % throughput (v7 abstract)", "8.0 % more traffic"),
+    ("stale 8.0 % throughput, alt phrasing", "8.0 % higher throughput"),
     ("stale episode count 2,404",         "2,404"),
     ("stale train split 85,210",          "85,210"),
     ("stale holdout split 15,025",        "15,025"),
@@ -174,7 +180,23 @@ PRESENT_MECHANISM = [
 # number by number: the apportionment, the IQL inertness check, the sign flip on
 # the two losers, and -- for the ablation -- that the reward is a SECOND
 # necessary condition, which is the claim a reviewer will press hardest.
-PRESENT_ISOLATION = [
+# RETIRED 2026-12-15, for the SECON page limit, by the author's decision.
+#
+# The isolation run apportioned the change in our own earlier Table II between
+# the evaluation setting (95 and 91 %) and the matched data. Only a reader of
+# that earlier draft would ask the question, so the figure and the paragraph
+# came out when the reviewer-requested MDP section and training-split panel
+# went in. Nothing here was found to be wrong.
+#
+# The result itself still ships: results/tables/table2_published_reeval.*,
+# results/raw-evaluations/seeds10_published_reeval/ (2,500 evaluations), and
+# figures/new/fig_decomposition.* which make_figures.py still draws.
+#
+# These are checked for ABSENCE, not presence. A sentence that mentions the
+# 95/91 split without the figure and the analysis behind it would be a claim
+# the paper no longer supports, and that is the failure mode worth catching.
+RETIRED_ISOLATION = [
+
     ("isolation: DQN+CQL 193.0 -> 148.6",  "193.0 -> 148.6"),
     ("isolation: Dueling 194.1 -> 149.6",  "194.1 -> 149.6"),
     # NOTE 2026-11-15 audit: this read "95 and 92". The 92 was computed from the
@@ -214,7 +236,31 @@ PRESENT_DDQN = [
     ("ddqn: val reward turns negative ep35", "turns negative at epoch 35"),
     ("ddqn: nothing else approaches it",      "largest value either\ncql variant reaches is 8.12".replace("\n", " ")),
     ("ddqn: not a checkpoint-rule artefact",  "no snapshot of that run was healthy to select"),
-    ("conclusion: crossover is the scoring",  "accounts for 95 and 91"),
+]
+
+# Added 2026-12-15, for the reviewer comments on the v7 draft. Each of these is
+# a claim the review asked for that did not exist before, so nothing older
+# protects it. The epoch numbers are the ones that make the train/test split
+# worth plotting at all: if the training loss did point at the right snapshot,
+# the three-panel figure and this subsection would both be unnecessary.
+PRESENT_REVIEW = [
+    ("mdp: stated as a finite-horizon MDP", "finite-horizon mdp"),
+    ("mdp: joint action is the point",      "putting b inside the action"),
+    ("mdp: transition never queried",       "never written down and never queried while learning"),
+    ("mdp: offline throughout",             "learning is offline throughout"),
+    ("abstract: OFDMA penalty has a number","tested, by 62.8"),
+    ("abstract: throughput gain 10.0 %",    "10.0 % more traffic"),
+    ("checkpoint: 40 of 50 fits disagree",  "forty of them"),
+    ("checkpoint: loss minimum comes late", "epoch 189 or later"),
+    ("checkpoint: held-out peaks early",    "peaked by epoch 24"),
+    ("fig 5: caption names training split", "the only quantity measured on the"),
+    # "held-out split" is drawn INTO fig_training.pdf as the middle panel's own
+    # axis title by make_results_figures.py, so this needle is satisfied by the
+    # figure, not by the caption. Found by negative test: perturbing the caption
+    # left it passing. Keep it (the panel label is the stronger evidence) and
+    # guard the caption separately, with a phrase only the caption has.
+    ("fig 5: panel titled held-out split",  "held-out split"),
+    ("fig 5: caption names held-out panels","middle and bottom"),
 ]
 
 PRESENT_REWARD = [
@@ -230,6 +276,43 @@ PRESENT_REWARD = [
     ("ablation: BC is the control",        "behaviour cloning is the control"),
     ("ablation: BC spans 2.6 J",           "spans 2.6"),
 ]
+
+def source_text(pdf):
+    """The flattened text of the files main.tex actually \\inputs.
+
+    A float placed at the top of a column lands between the two halves of a
+    paragraph that spans the column break, and pdftotext reads top to bottom,
+    so the figure's tick labels end up inside the sentence. No extraction mode
+    avoids it: -layout and -raw split it in the same place. The claim is in the
+    paper and a reader sees it whole, so a guard must not fail on it.
+
+    This is a FALLBACK only, and a match here is reported differently, because
+    matching the source alone would pass a claim that never reached the PDF.
+    """
+    root = os.path.dirname(os.path.abspath(pdf))
+    main = os.path.join(root, "main.tex")
+    if not os.path.exists(main):
+        return ""
+    body = open(main, errors="ignore").read()
+    out = [body]
+    for rel in re.findall(r"\\input\{([^}]+)\}", body):
+        f = os.path.join(root, rel if rel.endswith(".tex") else rel + ".tex")
+        if os.path.exists(f):
+            inner = open(f, errors="ignore").read()
+            out.append(inner)
+            for rel2 in re.findall(r"\\input\{([^}]+)\}", inner):
+                f2 = os.path.join(root, rel2 if rel2.endswith(".tex") else rel2 + ".tex")
+                if os.path.exists(f2):
+                    out.append(open(f2, errors="ignore").read())
+    t = "\n".join(out)
+    t = re.sub(r"(?<!\\)%.*", " ", t)          # drop comments, keep \%
+    t = t.replace("\\%", "%").replace("\\,", " ").replace("\\&", "&")
+    t = re.sub(r"\\(emph|textit|textbf|mathrm|text)\{([^{}]*)\}", r"\2", t)
+    t = re.sub(r"\\[a-zA-Z]+\*?", " ", t)      # remaining macros
+    t = re.sub(r"[{}$~]", " ", t)
+    t = re.sub(r"[\u2010-\u2015\u2212]", "-", t)
+    return re.sub(r"\s+", " ", t).lower()
+
 
 def main():
     here = os.path.dirname(os.path.abspath(__file__))
@@ -248,32 +331,60 @@ def main():
     t = t.replace("→", "->").replace("←", "<-")
     t = re.sub(r"\s+", " ", t).lower()
 
+    src = source_text(pdf)
+
+    # pdftotext drops the hyphen when a compound breaks across a line, so
+    # "advantage-weighted" is extracted as "advantageweighted". Reflowing any
+    # paragraph can therefore break a guard whose claim never changed, and can
+    # equally hide a retracted phrase from an absence check. Keep a
+    # hyphen-blind view of every pdf-extracted text and test against it too.
+    nohy = lambda x: x.replace("-", "")
+    t_nh = nohy(t)
+
+    def present(label, needle):
+        """In the PDF, or split across a float but provably rendered."""
+        nonlocal npass, nfail
+        n = needle.lower()
+        if n in t:
+            npass += 1
+            print(f"{'PASS':9s} present: {label}")
+            return
+        if nohy(n) in t_nh:
+            npass += 1
+            print(f"{'PASS':9s} present: {label}  (hyphen broken across a line)")
+            return
+        # Fallback: the sentence is in the source AND every word of it reached
+        # the PDF, which is what a float splitting a paragraph looks like.
+        split = n in src and all(w in t for w in n.split())
+        npass += split; nfail += not split
+        tag = "PASS" if split else "**FAIL**"
+        note = "  (split by a float)" if split else ""
+        print(f"{tag:9s} present: {label}{note}")
+
     npass = nfail = 0
     for lab, s in PRESENT:
-        ok = s.lower() in t
-        npass += ok; nfail += not ok
-        print(f"{'PASS' if ok else '**FAIL**':9s} present: {lab}")
+        present(lab, s)
     print()
     for lab, s in PRESENT_DATASET:
-        ok = s.lower() in t
-        npass += ok; nfail += not ok
-        print(f"{'PASS' if ok else '**FAIL**':9s} present: {lab}")
+        present(lab, s)
     print()
 
     for lab, s in PRESENT_MECHANISM:
-        ok = s.lower() in t
-        npass += ok; nfail += not ok
-        print(f"{'PASS' if ok else '**FAIL**':9s} present: {lab}")
+        present(lab, s)
     print()
 
-    for lab, s in PRESENT_ISOLATION + PRESENT_PARETO + PRESENT_DDQN + PRESENT_REWARD:
-        ok = s.lower() in t
+    for lab, s in PRESENT_PARETO + PRESENT_DDQN + PRESENT_REWARD + PRESENT_REVIEW:
+        present(lab, s)
+    print()
+
+    for lab, s in RETIRED_ISOLATION:
+        ok = s.lower() not in t and nohy(s.lower()) not in t_nh
         npass += ok; nfail += not ok
-        print(f"{'PASS' if ok else '**FAIL**':9s} present: {lab}")
+        print(f"{'PASS' if ok else '**FAIL**':9s} retired: {lab}")
     print()
 
     for lab, s in ABSENT:
-        ok = s.lower() not in t
+        ok = s.lower() not in t and nohy(s.lower()) not in t_nh
         npass += ok; nfail += not ok
         print(f"{'PASS' if ok else '**FAIL**':9s} absent : {lab}")
 
@@ -324,7 +435,8 @@ def main():
             other = subprocess.run(["pdftotext", full, "-"], capture_output=True,
                                    text=True).stdout
             o = re.sub(r"\s+", " ", re.sub(r"[\u2010-\u2015\u2212]", "-", other)).lower()
-            hit = [lab for lab, needle in ABSENT if needle.lower() in o]
+            hit = [lab for lab, needle in ABSENT
+                   if needle.lower() in o or nohy(needle.lower()) in nohy(o)]
             if hit:
                 strays.append((rel, hit))
     except (FileNotFoundError, subprocess.CalledProcessError):

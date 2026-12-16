@@ -3,15 +3,16 @@
 
 \subsection{Network and traffic}
 
-We consider a single basic service set: one access point and $N = 16$ stations
+We consider a single basic service set of one access point and $N = 16$ stations
 on a 20\,MHz 802.11ax channel, with a beacon interval of
 $T_{\mathrm{BI}} = 102.4$\,ms. All traffic is uplink.
 
-Stations belong to four device classes, four each, representing mixed traffic:
-a low-rate IoT sensor, a video camera, a voice assistant and a video streamer,
-offering $0.058$, $2.037$, $0.030$ and $3.400$\,Mb/s respectively for
-$22.1$\,Mb/s in aggregate. The access point acts once every $\Delta = 20$
-beacon intervals, or $2.048$\,s: $42$ decisions per episode.
+Stations belong to four device classes, four each, representing mixed traffic.
+The classes are a low-rate IoT sensor, a video camera, a voice assistant and a
+video streamer. They offer $0.058$, $2.037$, $0.030$ and $3.400$\,Mb/s
+respectively, for $22.1$\,Mb/s in aggregate. The access point acts once every
+$\Delta = 20$ beacon intervals, or $2.048$\,s, giving $42$ decisions per
+episode.
 
 \subsection{Target Wake Time}
 
@@ -22,7 +23,7 @@ beacon interval and sleeps outside it, so staggering trades contention against
 window length. The catalogue holds $20$ schedules spanning one to four service
 periods and $20$--$90$\,ms of wake time, with $19$ rules mapping the $16$
 stations to groups. A rule asking for more groups than a schedule provides is
-clamped, so encodings coincide: a one-group schedule collapses all nineteen
+clamped, so encodings coincide. A one-group schedule collapses all nineteen
 rules onto one assignment and a two-group schedule onto twelve. The $760$
 encodings therefore realise $400$ distinct configurations.
 
@@ -42,9 +43,9 @@ encodings therefore realise $400$ distinct configurations.
 \subsection{Uplink OFDMA}
 
 When uplink OFDMA is enabled the access point sends a trigger frame naming a
-set of stations and the resource unit each may use; those stations reply
-simultaneously in a trigger-based PPDU. Contention is replaced by scheduling at
-a cost: a solicited station is awake for the whole exchange.
+set of stations and the resource unit each may use, and those stations reply
+simultaneously in a trigger-based PPDU. Contention is replaced by scheduling,
+at the cost of keeping a solicited station awake for the whole exchange.
 Fig.~\ref{fig:system} puts the two timescales together, the beacon interval the
 schedule partitions and the trigger exchange that has to fit inside one service
 period. A station outside
@@ -52,16 +53,41 @@ its service period cannot be solicited at all, so OFDMA multiplexes only
 \emph{within} the awake group while consuming part of the window the schedule
 was keeping short. The scheduler solicits at most four
 stations per trigger, ns-3's default, against the nine $26$-tone resource units
-a $20$\,MHz channel admits; Section~\ref{sec:results} reports both.
+a $20$\,MHz channel admits. Section~\ref{sec:results} reports both.
 
-\subsection{Control problem}
+\subsection{The control problem as a Markov decision process}
+\label{sec:mdp}
 
-At decision $t$ the access point observes a state $s_t$ and selects
+The joint decision is a finite-horizon MDP
+$(\mathcal{S},\mathcal{A},P,r,\gamma,H)$. Each element is fixed here and used
+unchanged for the rest of the paper.
+
+\emph{Decision epoch and horizon.} The access point acts once every
+$\Delta = 20$ beacon intervals, so an episode is $H = 42$ decisions and the
+action chosen at $t$ governs the whole window until $t{+}1$.
+
+\emph{State.} $s_t \in \mathbb{R}^{130}$ holds two network-wide quantities and
+eight per station, listed in Sec.~\ref{sec:method}.
+
+\emph{Action.} One action sets the schedule, the grouping and the OFDMA bit
+together,
 \begin{equation}
 a_t = b_t \cdot 380 + s_t^{\mathrm{sched}} \cdot 19 + g_t,
 \label{eq:action}
 \end{equation}
 with $s^{\mathrm{sched}} \in \{0,\dots,19\}$ a schedule, $g \in \{0,\dots,18\}$
-an assignment and $b \in \{0,1\}$ enabling uplink OFDMA for that window: $760$
-encodings. The objective is to minimise station energy without reducing
-delivered throughput.
+an assignment and $b \in \{0,1\}$ enabling uplink OFDMA for that window, so
+$\mathcal{A} = \{0,\dots,759\}$. Putting $b$ inside the action, rather than
+fixing it for a run, is what makes the problem joint.
+
+\emph{Transition and reward.} $P(s_{t+1} \mid s_t,a_t)$ is the ns-3 cell under
+the chosen configuration, never written down and never queried while learning.
+The reward $r_t$ of Eq.~\ref{eq:reward} scores the window just ended on station
+energy, aggregate service and fairness.
+
+\emph{Objective.} Training maximises $\mathbb{E}[\sum_{t<H}\gamma^{t}r_t]$ at
+$\gamma = 0.95$. Evaluation is a separate measurement of energy, throughput and
+backlog in the simulator, so a policy that scores well under the reward still
+has to earn the result. Learning is offline throughout. The agent sees one
+fixed set $\mathcal{D}$ logged in advance under a uniform behaviour policy, and
+its policy is frozen before the first evaluation episode runs.

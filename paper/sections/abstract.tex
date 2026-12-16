@@ -1,23 +1,24 @@
 \begin{abstract}
-IEEE 802.11ax introduces Target Wake Time (TWT) and uplink OFDMA to reduce
-station energy in dense Wi-Fi deployments.
-The two mechanisms are usually configured separately, and we are not aware of a
-study that learns a single joint controller for both from logged data and
-measures the station energy it achieves.
-The difficulty is that a controller must adapt to changing traffic, yet online
-learning is impractical in a production network, and a hand-tuned rule needs an
-expert and is unlikely to be optimal.
-Offline reinforcement learning avoids both: a policy is trained from logged
-data alone, with no exploration on the live network.
-We cast joint control as a 760-way action, selecting a TWT schedule, a
-station-to-group assignment, and whether uplink OFDMA is enabled at each
-decision, and train five offline algorithms on 101{,}052 logged transitions in
-ns-3.44.
-Implicit Q-Learning reaches $103.8$\,J against a tuned hand-designed
-controller's $166.5$\,J, a $37.7\,\%$ reduction at higher throughput, and does
-so consistently: the spread over ten training runs is $3.2$\,J. Three of the five methods beat
-that controller; the two that do not are the two that leave uplink OFDMA
-enabled on half their decisions. Enabling uplink OFDMA raised
-energy at every TWT configuration tested, and both the learned policy and an
-independent coordinate search disable it when free to choose.
+Target Wake Time (TWT) and uplink OFDMA are the two mechanisms IEEE 802.11ax
+gives an access point for coordinating when stations wake and how they share
+the channel once awake. Managing the wake schedule, the station-to-group
+assignment and the OFDMA mode together lets an access point cut the energy its
+stations draw. That balance is hard to strike. Traffic changes within a cell,
+awake time is short, and every solicited station is awake across the whole
+exchange, so energy saved on sleep can be spent again on signalling. A
+hand-tuned rule needs an expert and holds only near the conditions it was tuned
+for, and an online learner has to explore on the live network. We therefore
+learn the joint policy offline, from logged experience alone. Each decision
+picks one of $760$ actions, fixing the TWT schedule, the grouping and the
+uplink OFDMA bit at once. We train five offline algorithms on $101{,}052$
+transitions logged in ns-3.44 and rank checkpoints by fitted Q evaluation
+before any simulator run. Over fifty paired seeds at sixteen stations, implicit
+Q-learning reaches $103.8$\,J against a tuned rule-based controller's
+$166.5$\,J, a $37.7\,\%$ reduction, and carries $10.0\,\%$ more traffic while
+doing it, with a spread of $3.2$\,J over ten training runs. Three of the five
+methods beat that controller. The two that do not are the two that leave uplink
+OFDMA enabled on half their decisions. Enabling the evaluated uplink OFDMA
+scheduler raised energy at every TWT configuration tested, by $62.8\,\%$ under
+the static schedule, and both the learned policy and an independent coordinate
+search disable it when free to choose.
 \end{abstract}
