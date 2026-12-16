@@ -628,6 +628,20 @@ class OfflineDQNV2Trainer:
 
         V-update: expectile regression  L_τ(V(s), Q(s,a))
         Q-update: TD with V(s') target — never takes max over actions (no OOD risk)
+
+        THE TWO POLYAK COPIES SIT ON THE OPPOSITE SIDES FROM THE PAPER, and the
+        method section says so rather than leaving a reader to assume otherwise.
+        Kostrikov writes
+
+            L_V(ψ) = E[ L_2^τ( Q_θ̄(s,a) − V_ψ(s) ) ]      target Q, online V
+            L_Q(θ) = E[ ( r + γ V_ψ(s') − Q_θ(s,a) )² ]    online V in the target
+
+        and this does it the other way round: the Bellman target below reads
+        self.v_target, and the expectile regression fits v_net to q, which came
+        from self.q_net. Both are stable choices and every method in the paper
+        was trained under this one, so the comparison is internally consistent.
+        Do not "fix" it to match the paper's equations without retraining all
+        fifty fits: the published numbers come from the code as it stands.
         """
         states, actions, rewards, next_states, dones = self._batch()
 

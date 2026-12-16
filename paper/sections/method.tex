@@ -62,13 +62,17 @@ returned data and all ran the full $42$ decisions, so none is dropped,
 truncated or filtered on. We train behaviour cloning, DQN+CQL,
 Double DQN, dueling DQN+CQL and
 IQL~\cite{kumar2020cql,vanhasselt2016ddqn,kostrikov2022iql} at ten
-initialisations each. Ours is the discrete-action IQL: expectile regression for
-$V_\psi$ and the SARSA-style target $r + \gamma V_\psi(s')$ for $Q_\theta$
-as in~\cite{kostrikov2022iql}, but with the policy extracted by
-$\arg\max_a Q$ rather than by the advantage-weighted cloning of that work. This
-is a variant, not an equivalent: a finite action set makes the maximisation
-cheap, it does not bound the extrapolation error on state--action pairs the logs
-cover thinly.
+initialisations each. Ours is the discrete-action IQL, with expectile
+regression for $V_\psi$ and a SARSA-style target for $Q_\theta$ that never
+maximises over actions, and it departs from~\cite{kostrikov2022iql} in two ways
+we would rather state than let a reader assume. The policy is extracted by
+$\arg\max_a Q$ instead of by advantage-weighted cloning. And the two Polyak
+copies sit on the opposite sides: our Bellman target is
+$r + \gamma V_{\bar\psi}(s')$ and our expectile regression fits $V_\psi$ to the
+online $Q_\theta$, where that work uses the online $V_\psi$ in the target and
+the copy $Q_{\bar\theta}$ in the regression. These are variants, not
+equivalents. A finite action set makes the maximisation cheap, it does not
+bound the extrapolation error on state--action pairs the logs cover thinly.
 
 Every method uses two hidden layers of $128$ units with Adam at
 $10^{-3}$, $\gamma = 0.95$, batch $512$ and Polyak target updates at

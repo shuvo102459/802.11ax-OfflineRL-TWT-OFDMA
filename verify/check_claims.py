@@ -35,7 +35,14 @@ PRESENT = [
     ("active defined by demand",          "demand is positive, never by whether it was served"),
     ("network spec: expectile",           "expectile regression at"),
     ("FQE config: target refresh",        "target refresh every 200 steps"),
-    ("IQL extraction is a variant",       "a variant, not an equivalent"),
+    # Two entries, because the paper now discloses TWO deviations from
+    # Kostrikov: the argmax extraction, and the two Polyak copies being on
+    # the opposite sides from that work. The second was true of the code
+    # from the start and went undescribed until a line-by-line audit of
+    # _step_iql against the paper. Pin both, so neither can quietly go.
+    ("IQL extraction is a variant",       "these are variants, not equivalents"),
+    ("IQL argmax rather than AWR",        "instead of by advantage-weighted cloning"),
+    ("IQL target/online swap disclosed",  "the two polyak copies sit on the opposite sides"),
     ("awake set: at most four of eight",  "at most four of the eight awake stations"),
     ("PHY energy across three states",    "across three states, not one"),
     ("fixed-schedule 64.5 %",             "64.5"),

@@ -140,6 +140,13 @@ data/
 
 code/
   pipeline/                   the run scripts and the unattended stack
+                              ARCHIVAL: these do not run from a clone. They
+                              drive a sibling working tree, wifi6-twt-ofdma-v2/,
+                              which is not part of this release, and they launch
+                              ns-3. They are here as the record of how the runs
+                              in results/ were actually produced, not as a step
+                              you are expected to repeat. To rebuild the paper
+                              from those results, use ./run_all.sh --paper-only.
     run_matched_seeds10.sh, run_published_reeval.sh, run_presets10.sh
     supervise_*.sh, ensure_all.sh, ensure_loop.sh, chain_*.sh, lib/
     UNATTENDED_RUNS.md          how the four layers work, and the two traps
