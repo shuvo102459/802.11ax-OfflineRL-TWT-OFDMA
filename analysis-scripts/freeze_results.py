@@ -8,7 +8,7 @@ emits results/frozen.json: one record per arm, with the experiment definition
 attached, so tables and in-text numbers can be generated from it and checked
 against it rather than retyped.
 """
-import glob, json, os, re
+import glob, json, os, re, sys
 import numpy as np
 from scipy import stats
 
@@ -93,6 +93,24 @@ for a in ("iql", "dqn", "dueling", "ddqn", "bc"):
                                        float(np.percentile(bs, 97.5))]
         rec["n_paired_seeds"] = len(kk2)
     out["algorithms"][a] = rec
+
+# A run that finds nothing used to write an empty frozen.json and exit 0, so
+# gen_tables.py and make_figs.py downstream produced empty tables from it in
+# silence. This script reads results/final/, the layout of the original
+# October collection; the released tree stores the same evaluations under
+# results/raw-evaluations/ with different directory names, and only keeps the
+# subset the final tables need. Refuse rather than emit an empty file.
+if not out["arms"] and not out["algorithms"]:
+    sys.stderr.write(
+        "freeze_results.py: found no evaluations under %s.\n"
+        "  This script expects the original layout, results/final/<arm>/*.json.\n"
+        "  This tree ships results/raw-evaluations/ instead, which holds only the\n"
+        "  evaluations the published tables are built from. Regenerate those with\n"
+        "    code/analysis/aggregate_seeds10.py --root results/raw-evaluations/seeds10_matched \\\n"
+        "        --hand results/raw-evaluations/hand_designed_free_choice\n"
+        "  or run ./run_all.sh --paper-only, which does it for you.\n"
+        % os.path.join(R, "results/final"))
+    sys.exit(1)
 
 p = os.path.join(R, "results", "frozen.json")
 json.dump(out, open(p, "w"), indent=2)

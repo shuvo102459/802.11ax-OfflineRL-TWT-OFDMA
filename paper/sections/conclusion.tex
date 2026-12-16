@@ -2,31 +2,25 @@
 \label{sec:conclusion}
 
 TWT scheduling, station grouping and uplink OFDMA enablement form one $760$-way
-offline control problem. We trained five offline algorithms on it and measured
-them against nine non-learned scenarios on fifty paired seeds.
+offline control problem. On fifty paired seeds IQL cuts station energy
+$37.7\,\%$ against a tuned hand-designed controller at higher throughput,
+consistently over ten training runs, and no fixed schedule tested reaches that
+operating point. Trained on scheduler-matched logs three of the five methods
+beat the controller, IQL by the largest margin and by more than its worst fit
+costs; the two that do not are the two that leave uplink OFDMA enabled on about
+half their decisions. Which fit is deployed still matters---ranking checkpoints
+within a run, which we validate, is not the same problem as choosing among runs,
+which we do not.
+Enabling the evaluated scheduler raised energy at every TWT configuration
+tested, and a learned policy and an independent coordinate search both disable
+it when free to choose.
 
-In this setting IQL reduces station energy by $35.6\,\%$ against a tuned
-hand-designed controller at higher throughput, consistently over ten training
-runs, and no fixed schedule tested reaches its operating point. The
-result is about IQL rather than offline RL: four of five methods lose to that
-controller, and the two CQL variants match it only under retrospective
-selection, so checkpoint selection rather than policy optimisation is the open
-difficulty.
-Under the same conditions, enabling the evaluated uplink scheduler raised
-energy at every TWT configuration tested, and both a learned policy and an
-independent coordinate search disable it when free to choose.
+Four limits bound these claims. The topology is one $20$\,MHz basic service set,
+with solicitation sets of four and nine resource units. Station mix and traffic
+are identical across arms, so comparisons are internally controlled but not
+shown to transfer. Mean throughput and a backlog proxy do not establish that
+individual traffic classes are protected. And the cross-over of the two
+CQL variants is a property of how every arm is scored, not of the new logs: the
+corrected setting alone accounts for $95$ and $91\,\%$ of it
+(Sec.~\ref{sec:results}).
 
-Four limits bound these claims. The topology is one basic service set, sixteen
-stations and $20$\,MHz, soliciting at most four stations per trigger against
-nine resource units; we tested four and nine, not beyond. Station mix and
-traffic model are identical across every arm, so comparisons are internally
-controlled but not shown to transfer. The energy model leaves CCA-busy at ns-3's
-default $273$\,mA against its own $66$\,mA receive current; re-evaluating at
-$66$\,mA moves energies $21$--$27\,\%$ unevenly yet changes no ordering.
-Finally the logged actions were held for ten decisions and collected before
-service-period alignment, so training and deployment differ on the OFDMA-on
-half of the data.
-
-Higher station counts, wider channels and larger solicitation sets could still
-reverse the substitution; testing that needs a sourced power profile and a
-sweep of the grouping dimension.

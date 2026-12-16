@@ -1,0 +1,33 @@
+% Service-period margin sweep. Source:
+% wifi6-twt-ofdma-spmargin/results/frozen_spmargin.json
+%
+% This table exists to answer the charge that the OFDMA energy penalty is an
+% artifact of the undocumented 5.8 ms service-period reservation. It is not:
+% shrinking the margin makes the penalty monotonically WORSE.
+%
+% The m1500 and m3000 rows are means over a 30% surviving subsample -- the
+% other seeds killed the simulator -- so the completion column is part of the
+% result and those two rows carry direction only, never a point estimate.
+% m5800 is the shipped value and reproduces the published 282.2 J / +62.8% at
+% 0.00% deviation.
+\begin{table}[t]
+\centering
+\caption{Sensitivity of the OFDMA penalty to the service-period margin. The
+$5516\,\mu$s row is the hard $2\times$SIFS floor. Low margins abort the
+simulator, so the completion rate is itself a result and the two incomplete
+rows indicate direction only.}
+\label{tab:margin}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+margin & $E$ (J) & penalty & $E$/tput & completed \\
+($\mu$s) & & (\%) & (J per Mb/s) & \\
+\midrule
+$1500$          & $308.9$ & $+83.1$ & $36.71$ & $30\,\%$ \\
+$3000$          & $290.8$ & $+70.2$ & $23.06$ & $30\,\%$ \\
+$5516$          & $282.5$ & $+63.3$ & $14.70$ & $98\,\%$ \\
+$5800$\,(ours)  & $282.2$ & $+62.8$ & $14.49$ & $100\,\%$ \\
+$0$             & \multicolumn{4}{c}{simulator aborts on every seed} \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,8 +1,9 @@
 \begin{abstract}
 IEEE 802.11ax introduces Target Wake Time (TWT) and uplink OFDMA to reduce
 station energy in dense Wi-Fi deployments.
-The two mechanisms are usually configured separately, and no study measures
-station energy when an access point controls both.
+The two mechanisms are usually configured separately, and we are not aware of a
+study that learns a single joint controller for both from logged data and
+measures the station energy it achieves.
 The difficulty is that a controller must adapt to changing traffic, yet online
 learning is impractical in a production network, and a hand-tuned rule needs an
 expert and is unlikely to be optimal.
@@ -10,11 +11,13 @@ Offline reinforcement learning avoids both: a policy is trained from logged
 data alone, with no exploration on the live network.
 We cast joint control as a 760-way action, selecting a TWT schedule, a
 station-to-group assignment, and whether uplink OFDMA is enabled at each
-decision, and train five offline algorithms on 100{,}235 logged transitions in
+decision, and train five offline algorithms on 101{,}052 logged transitions in
 ns-3.44.
-Implicit Q-Learning reaches $107.3$\,J against a tuned hand-designed
-controller's $166.5$\,J, a $35.6\,\%$ reduction at higher throughput, and does
-so consistently: the spread over ten training runs is $2.6$\,J. Four of the
-five methods lose to that controller, and the energy of all five is ordered by
-how often each enables uplink OFDMA.
+Implicit Q-Learning reaches $103.8$\,J against a tuned hand-designed
+controller's $166.5$\,J, a $37.7\,\%$ reduction at higher throughput, and does
+so consistently: the spread over ten training runs is $3.2$\,J. Three of the five methods beat
+that controller; the two that do not are the two that leave uplink OFDMA
+enabled on half their decisions. Enabling uplink OFDMA raised
+energy at every TWT configuration tested, and both the learned policy and an
+independent coordinate search disable it when free to choose.
 \end{abstract}

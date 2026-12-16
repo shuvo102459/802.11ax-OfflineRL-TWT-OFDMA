@@ -1,0 +1,3 @@
+hand-designed controller, free choice of OFDMA mode: 166.4905 J
+50 paired evaluation seeds (90000-90049).
+Every delta in these CSVs is against this value.

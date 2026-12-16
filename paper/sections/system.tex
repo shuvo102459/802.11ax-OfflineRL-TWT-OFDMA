@@ -21,17 +21,21 @@ group $k$ is awake from $\sum_{j<k} w_j$ to $\sum_{j \le k} w_j$ in every
 beacon interval and sleeps outside it, so staggering trades contention against
 window length. The catalogue holds $20$ schedules spanning one to four service
 periods and $20$--$90$\,ms of wake time, with $19$ rules mapping the $16$
-stations to groups. One-group schedules make several rules coincide, so the
-$760$ encoded actions realise fewer distinct configurations.
+stations to groups. A rule asking for more groups than a schedule provides is
+clamped, so encodings coincide: a one-group schedule collapses all nineteen
+rules onto one assignment and a two-group schedule onto twelve. The $760$
+encodings therefore realise $400$ distinct configurations.
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\columnwidth]{figures/fig_system.pdf}
+  \includegraphics[width=0.86\columnwidth]{figures/fig_system.pdf}
   \caption{\emph{Top:} one beacon interval under a two-group TWT schedule.
-  \emph{Bottom:} a trigger exchange on its own scale. A solicited station is
-  awake for the whole exchange---receiving, then transmitting its own
-  reply---and the scheduler reserves the $5.8$\,ms worst case before admitting
-  one, which is what makes uplink OFDMA compete with the schedule.}
+  \emph{Bottom:} a trigger exchange on its own scale. A solicited station must
+  remain awake throughout, receiving and then transmitting its reply. The
+  shaded box marks the $5.8$\,ms the scheduler reserves before admitting an
+  exchange---trigger, two short interframe spaces, a maximum-duration
+  trigger-based PPDU and the acknowledgement---which is what makes uplink OFDMA
+  compete with the schedule for awake time.}
   \label{fig:system}
 \end{figure}
 
@@ -56,5 +60,5 @@ a_t = b_t \cdot 380 + s_t^{\mathrm{sched}} \cdot 19 + g_t,
 \end{equation}
 with $s^{\mathrm{sched}} \in \{0,\dots,19\}$ a schedule, $g \in \{0,\dots,18\}$
 an assignment and $b \in \{0,1\}$ enabling uplink OFDMA for that window: $760$
-joint actions. The objective is to minimise station energy without reducing
+encodings. The objective is to minimise station energy without reducing
 delivered throughput.

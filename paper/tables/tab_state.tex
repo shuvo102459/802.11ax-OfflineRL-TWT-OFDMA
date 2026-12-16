@@ -1,0 +1,27 @@
+\begin{table}[t]
+\centering
+\caption{The $130$-dimensional state, in order. Indices $2+8i \ldots 9+8i$ hold
+station $i$'s block for $i = 0 \ldots 15$. All quantities are deltas over the
+preceding $\Delta = 2.048$\,s decision window, with $d_i$ the class's offered rate and $b_i$ the bytes it delivered; the network normalises inputs by
+the training split's per-feature mean and standard deviation.}
+\label{tab:state}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llll}
+\toprule
+idx & feature & unit & definition \\
+\midrule
+$0$ & aggregate throughput & Mb/s & $\sum_i b_i \cdot 8 / (\Delta \cdot 10^6)$ \\
+$1$ & fairness & --- & Jain's index over $\{b_i\}$ \\
+\midrule
+$+0$ & throughput & Mb/s & $b_i \cdot 8 / (\Delta \cdot 10^6)$ \\
+$+1$ & backlog $q$ & --- & $\min\!\big(\max(0, d_i\Delta - b_i)/10^4,\, 1\big)$ \\
+$+2$ & scaled backlog $1.5\times$ & --- & $\min(1.5q, 1)$ \\
+$+3$ & scaled backlog $1.2\times$ & --- & $\min(1.2q, 1)$ \\
+$+4$ & scaled backlog $0.8\times$ & --- & $0.8q$ (never reaches $1$) \\
+$+5$ & efficiency & Mb/mJ & $b_i \cdot 8 / (10^6 \max(e_i, 10^{-3}))$ \\
+$+6$ & drops & packets & MPDUs expired \\
+$+7$ & energy $e_i$ & mJ & radio energy this window \\
+\bottomrule
+\end{tabular}
+\end{table}

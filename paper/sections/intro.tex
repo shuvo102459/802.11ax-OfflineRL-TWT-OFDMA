@@ -5,8 +5,8 @@ battery-powered stations. Target Wake Time (TWT) schedules when each station
 wakes, so radios sleep between service
 periods~\cite{chen2019twt,qiu2021category}. Uplink OFDMA replaces contention
 with scheduled resource units, so several stations transmit at
-once~\cite{kotagiri2021distributed,han2024multiagent}. Both reduce energy, and
-recent work treats their configuration as a scheduling problem of its
+once~\cite{kotagiri2021distributed,han2024multiagent}. Both can reduce station energy under suitable conditions, and recent work
+treats their configuration as a scheduling problem of its
 own~\cite{busacca2026twt,liu2025priority}.
 
 The two mechanisms are normally configured in isolation. TWT studies fix the
@@ -42,9 +42,9 @@ largely unexamined.
 We apply it to joint TWT and OFDMA control. Once per decision window the
 access point selects a TWT schedule, a station-to-group assignment and whether
 uplink OFDMA is enabled---a 760-way discrete action. Making the OFDMA bit part
-of the action rather than a property of the run is what makes the problem
-joint. Five offline algorithms are trained on $100{,}235$ transitions logged in
-ns-3.44 and compared against hand-designed and non-adaptive baselines.
+of the action rather than a property of the run is what makes the problem joint.
+Five offline algorithms are trained on $101{,}052$ transitions logged in ns-3.44
+and compared against hand-designed and non-adaptive baselines.
 
 Our contributions are the following.\footnote{Code, the ns-3 scenario and the
 frozen results that generate every table and figure:
@@ -56,8 +56,8 @@ throughput, holding across ten training runs and against every fixed schedule
 tested---its advantage coming from switching schedules, not from finding a
 better static one.
 \item Evidence that at this operating point enabling the uplink scheduler
-raises energy at every TWT configuration tested, with five independently trained
-policies ordering by energy as they order by how often each enables it.
+raises energy at every TWT configuration tested, and that a learned policy and
+an independent coordinate search both disable it when free to choose.
 \item A service-period-aligned trigger scheduler that solicits a station only
 while its service period can contain the whole exchange, removing a race in
 which a solicited station sleeps before replying and halving the measured cost

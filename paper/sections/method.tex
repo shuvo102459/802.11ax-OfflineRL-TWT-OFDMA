@@ -23,36 +23,73 @@ r = 0.30\,z\!\left(-\tanh\frac{E}{E^{*}}\right) + 0.55\,z(r_{\mathrm{sum}})
 \end{equation}
 where $E$ is the per-decision energy summed over stations, $E^{*}=8000$\,mJ,
 and $z(\cdot)$ subtracts the mean and divides by the standard deviation of that
-component on the training split alone. This is a weighted surrogate, not a
-constrained optimisation: throughput is an evaluation criterion, not a
-guaranteed floor on the learned policy.
+component on the training split alone. Each station contributes
+$r_i = 0.12\tanh(T_i/3.21) + 0.30\tanh(\eta_i/0.0245) + 0.08(1-b^{50}_i)
+-0.15\tanh(E_i/563.5) - 0.12\bar{b}_i - 0.10b^{95}_i - 0.06b^{75}_i
+-0.10\tanh(d_i/448.2) - 0.08\tanh(\tau_i/20) - P(\delta_i)$, in throughput
+$T_i$ (Mb/s), energy efficiency $\eta_i$, energy $E_i$ (mJ), buffer occupancy
+$b_i$, drops $d_i$, timeouts $\tau_i$ and duty cycle $\delta_i$; the scales are
+data-driven and $P$ is zero below $\delta_i = 0.5$, rising to
+$0.6(\delta_i-0.75)^2$ above $0.75$. A station counts as active when its
+\emph{demand} is positive, never by whether it was served, so a starved station
+cannot drop out of the measure. This is a weighted surrogate, not a constrained optimisation: throughput is an
+evaluation criterion, not a guaranteed floor on the learned policy.
+
+One defect is inherited and we flag it rather than hide it. In these runs
+$r_{\mathrm{fair}}$ is Jain's index over the signed $r_i$, and Jain's index is
+bounded in $[1/n,1]$ only for nonnegative arguments. The logged values reach
+$-0.067$ and fall below $1/n$ on $6.9\,\%$ of transitions, so on that range the
+quantity is not a fairness index: two equally starved stations at $r_i=-1$ would
+score a perfect $1$. The corrected basis is Jain's index over demand
+satisfaction, nonnegative by construction. The shipped dataset stores no
+per-station observations, so it cannot be recomputed, and the retrained results
+will carry the corrected basis instead.
 
 \subsection{Dataset and training}
 
-We log $2{,}404$ episodes, $100{,}235$ transitions (Alg.~\ref{alg:pipeline}).
-The ten-decision hold is deliberate: with a fresh draw each decision, measured
-energy is flat against schedule tightness---only a sustained schedule makes the
-gradient visible. Uniform sampling gives broad nominal coverage but does not concentrate data on
-high-performing trajectories---why behaviour cloning finishes last here. Splits are by episode, never by transition: $2{,}043$ training, $361$
-held out. Episodes may truncate when the simulator ends a run---$83$ of
-$2{,}404$ carry fewer than $42$ transitions---and truncated states are
-bootstrapped, not treated as terminal. We train behaviour cloning, DQN+CQL,
+We log $2{,}406$ episodes, $101{,}052$ transitions (Alg.~\ref{alg:pipeline}).
+Each decision covers one $20$-beacon-interval window ($2.048$\,s). The logger
+draws a uniform action every tenth decision and holds it, so one action governs
+$20.5$\,s; in the logs the action changes only at decisions $10$, $20$, $30$ and
+$40$, in every episode. The hold is necessary: the
+share of per-decision energy variance the schedule explains is $0.38$ under it
+and $0.0002$ without, since otherwise no schedule runs long enough for its
+steady-state effect to reach that window's delta. Uniform draws give broad
+nominal coverage but do not concentrate data on high-performing trajectories,
+consistent with behaviour cloning's weak performance here. Splits are by episode, never by transition: $2{,}045$ training ($85{,}890$
+transitions), $361$ held out ($15{,}162$). All $2{,}406$ episodes attempted
+returned data and all ran the full $42$ decisions, so none is dropped,
+truncated or filtered on. We train behaviour cloning, DQN+CQL,
 Double DQN, dueling DQN+CQL and
 IQL~\cite{kumar2020cql,vanhasselt2016ddqn,kostrikov2022iql} at ten
 initialisations each. Ours is the discrete-action IQL: expectile regression for
 $V_\psi$ and the SARSA-style target $r + \gamma V_\psi(s')$ for $Q_\theta$
 as in~\cite{kostrikov2022iql}, but with the policy extracted by
-$\arg\max_a Q$ rather than by advantage-weighted cloning, which a finite
-action set makes unnecessary.
+$\arg\max_a Q$ rather than by the advantage-weighted cloning of that work. This
+is a variant, not an equivalent: a finite action set makes the maximisation
+cheap, it does not bound the extrapolation error on state--action pairs the logs
+cover thinly.
+
+Every method uses two hidden layers of $128$ units with Adam at
+$10^{-3}$, $\gamma = 0.95$, batch $512$ and Polyak target updates at
+$\tau = 0.005$, with Bellman targets clipped to $\pm 50$. The dueling variant
+splits the head into a scalar value and an advantage stream; IQL adds a scalar
+$V_\psi$ trained by expectile regression at $\tau = 0.7$. FQE uses the same
+width and discount, $30{,}000$ iterations, batch $512$ and a target refresh
+every $200$ steps.
 
 \subsection{Checkpoint selection}
 
 Choosing which checkpoint to deploy is harder than it looks when the network is
-off limits. Importance sampling is weak: the logger is uniform only at the ten-step refresh
-points, so the per-transition propensity is not $1/760$ and a match count does
-not characterise the effective sample size. Either way the overlap with a
-deterministic policy is small---tens of matching pairs among $15{,}025$
-held-out transitions. We rank by fitted Q evaluation~\cite{le2019fqe} on
+off limits. Importance sampling is weak, though not because the logger is biased: each
+draw is uniform, so a draw's propensity is exactly $1/760$. Because it redraws
+only every tenth decision, an episode carries about $4.2$ independent draws
+rather than $42$, and treating each decision as independent would overstate the
+effective sample size. The target
+is the problem---a deterministic greedy policy puts all mass on one action, so
+the overlap is tiny: tens of matching pairs among $15{,}162$ held-out
+transitions, and since index equality misses encodings that alias onto the same
+configuration, even that is a lower bound. We rank by fitted Q evaluation~\cite{le2019fqe} on
 held-out episode starts and validate that ranking against the simulator.
 
 \begin{algorithm}[t]
@@ -60,8 +97,9 @@ held-out episode starts and validate that ranking against the simulator.
 \label{alg:pipeline}
 \small
 \begin{algorithmic}[1]
-\STATE \textbf{Collect} $\mathcal{D}$: for each episode, draw $a \sim \mathrm{Unif}(760)$,
-       hold it for $H=10$ decisions, log $(s,a,r,s')$
+\STATE \textbf{Collect} $\mathcal{D}$: every $10$th decision draw
+       $a \sim \mathrm{Unif}(760)$; each decision apply the action in force for
+       one window and log $(s,a,r,s')$
 \STATE \textbf{Split} $\mathcal{D}$ by episode into $\mathcal{D}_{\mathrm{tr}}, \mathcal{D}_{\mathrm{ho}}$
 \FOR{each algorithm $m$ and seed $\sigma \in \{42..51\}$}
   \STATE $\theta_{m,\sigma} \leftarrow$ train $m$ on $\mathcal{D}_{\mathrm{tr}}$, snapshot every $50$ epochs

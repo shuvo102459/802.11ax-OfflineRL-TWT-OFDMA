@@ -1,0 +1,54 @@
+\begin{table*}[t]
+\centering
+\caption{Eleven-scenario comparison on $50$ shared seeds. The six
+non-learned rows depend on neither training nor reward preset and are
+measured once. For the learned rows, \emph{scheduler disabled} removes the
+multi-user scheduler entirely, so the policy's OFDMA bit cannot take
+effect; \emph{scheduler available} installs it, so the bit is acted on---it
+does not mean OFDMA is always on. $E$ in J, throughput in Mb/s, delay in ms
+(mean per-packet delay of delivered packets, from FlowMonitor timestamps).}
+\label{tab:preset-energy}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrr|rrr}
+\toprule
+& \multicolumn{3}{c|}{scheduler disabled} & \multicolumn{3}{c}{scheduler available} \\
+Scenario & $E$ & tput & delay & $E$ & tput & delay \\
+\midrule
+No TWT, no OFDMA & 494.8 & 21.91 & 12.0 & --- & --- & --- \\
+OFDMA only (no TWT) & --- & --- & --- & 544.0 & 21.80 & 19.5 \\
+Random TWT only & 230.9 & 14.94 & 174.8 & --- & --- & --- \\
+Random TWT $+$ OFDMA & --- & --- & --- & 313.1 & 16.29 & 149.9 \\
+Static TWT (OFDMA off) & 125.9 & 20.35 & 89.2 & --- & --- & --- \\
+Fixed sched.\ $+$ OFDMA & --- & --- & --- & 151.5 & 20.01 & 96.1 \\
+\midrule
+\multicolumn{7}{l}{\emph{energy preset (corrected reward)}} \\
+\quad BC & 379.9 & 18.90 & 96.4 & 368.1 & 18.89 & 94.5 \\
+\quad DQN$+$CQL & 217.3 & 18.13 & 119.5 & 246.5 & 18.46 & 114.6 \\
+\quad Dueling$+$CQL & 305.1 & 19.51 & 93.2 & 311.9 & 19.62 & 92.1 \\
+\quad IQL & 153.6 & 18.92 & 120.0 & 155.9 & 18.92 & 119.5 \\
+\quad DDQN & 292.0 & 15.20 & 164.4 & 294.4 & 15.12 & 163.4 \\
+\midrule
+\multicolumn{7}{l}{\emph{energy preset (as originally weighted)}} \\
+\quad BC & 372.1 & 18.99 & 94.5 & 387.6 & 19.17 & 91.5 \\
+\quad DQN$+$CQL & 365.4 & 20.15 & 80.2 & 366.5 & 20.24 & 79.1 \\
+\quad Dueling$+$CQL & 331.5 & 20.09 & 81.8 & 336.3 & 20.23 & 78.9 \\
+\quad IQL & 172.3 & 19.51 & 104.8 & 175.1 & 19.51 & 104.1 \\
+\quad DDQN & 275.0 & 14.43 & 173.2 & 270.3 & 14.24 & 177.0 \\
+\midrule
+\multicolumn{7}{l}{\emph{throughput preset}} \\
+\quad BC & 343.4 & 18.50 & 105.5 & 367.1 & 18.81 & 100.1 \\
+\quad DQN$+$CQL & 347.9 & 20.37 & 78.6 & 357.4 & 20.34 & 77.4 \\
+\quad Dueling$+$CQL & 326.5 & 19.71 & 88.5 & 325.1 & 19.88 & 85.1 \\
+\quad IQL & 160.4 & 19.25 & 111.1 & 163.3 & 19.34 & 109.8 \\
+\quad DDQN & 269.7 & 14.37 & 176.0 & 271.1 & 14.41 & 176.4 \\
+\midrule
+\multicolumn{7}{l}{\emph{balanced preset}} \\
+\quad BC & 343.4 & 18.50 & 105.5 & 367.1 & 18.81 & 100.1 \\
+\quad DQN$+$CQL & 341.6 & 20.05 & 82.0 & 335.3 & 19.86 & 85.6 \\
+\quad Dueling$+$CQL & 309.3 & 20.09 & 84.6 & 325.7 & 20.08 & 84.0 \\
+\quad IQL & 161.5 & 19.26 & 110.7 & 163.4 & 19.21 & 111.0 \\
+\quad DDQN & 294.8 & 15.60 & 154.9 & 301.5 & 15.77 & 153.6 \\
+\bottomrule
+\end{tabular}
+\end{table*}

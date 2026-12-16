@@ -1,0 +1,44 @@
+seeds10_matched -- provenance of every evaluation in this tree
+==============================================================
+Written 2026-11-04 by hand because evaluate.py does NOT record the simulator
+configuration in its output json (code/evaluate.py:284 returns no sp_aligned or
+sleep_guard_us). That omission is exactly why the published Table II mixed two
+configurations without anyone noticing, so this file states it explicitly.
+
+Pipeline      : run_matched_seeds10.sh, started 2026-11-03 08:51:50
+Training data : data/matched_stat_e2.npz
+                85,890 train + 15,162 holdout transitions, 2,406 episodes
+                stationary matched re-collection (sp_aligned=True,
+                sleep_guard_us=0, sticky_steps=10), 760/760 actions present
+                reward mean -1.157 sd 0.834 (published chain: -1.156 / 0.601)
+                built with the CORRECTED drop denominator (total_demand_mbps);
+                the legacy-denominator build is kept at data/legacydenom/
+Learner       : ../wifi6-twt-ofdma-v2/code/train_offline.py (invoked in place;
+                v2 was never written to)
+Stage A       : 5 algorithms x 10 seeds (42-51), 200 epochs, cql-alpha 0.5,
+                target-clip 50, hidden-dim 128, preset energy
+                finished 2026-11-03 17:41:54 (8.8 h), 50/50 models, all valid
+Stage B       : FQE, 30,000 iters, 20 milestones per seed (ep 50/100/150/200
+                x 5 algorithms) = 200 jobs, 4-way parallel
+                finished 2026-11-04 06:28:52 (12.8 h)
+Stage C       : 50/50 policies resolved BY FQE, 0 fell back to the final epoch
+                selection rule fixed in advance; drift gate NOT applied
+Stage D       : evaluate.py --seeds 90000-90049 --sp-aligned --sleep-guard-us 0
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                THIS is the configuration the whole run exists to establish:
+                every arm in the regenerated Table II shares it.
+                started 2026-11-04 06:28:52
+Load profile  : seed-determined, not a flag. Seeds 90000-90049 give 31 stepped
+                and 19 constant runs per policy, identical to the published
+                arms (v2 results/final/seeds10 shows the same 1550/950 split
+                over 50 policies), so the profile is NOT a confound.
+Reference arm : v2 results/final/heur2/eval_free, 50 seeds, 166.5 J
+                ("hand-designed, free choice" -- the Table II comparator)
+
+Known caveat when comparing against the PUBLISHED seeds10 numbers: that arm
+differs in TWO ways at once -- it trained on the unmatched data AND was
+evaluated without --sp-aligned --sleep-guard-us 0. For IQL the evaluation
+setting is provably inert (it never sets the OFDMA bit; same checkpoint, same
+seeds, byte-identical output), so for IQL the comparison isolates the data. For
+the arms that do set the bit, both factors move together and the difference
+cannot be attributed to one of them from this run alone.

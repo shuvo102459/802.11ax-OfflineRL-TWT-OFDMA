@@ -1,0 +1,20 @@
+{
+ "seed": 90038,
+ "policy": "latency_hi3100_lo2200_s11-4_a17_o-off",
+ "steps": 42,
+ "load_step_at_s": 35.44,
+ "load_step_mult": 2.5,
+ "stepped": true,
+ "energy_mj_per_sta_per_step": 248.43660867781867,
+ "energy_mj_total": 166949.40103149414,
+ "throughput_mbps": 20.0160900297619,
+ "fairness": 0.34553716964637204,
+ "delay_ms_mean": 2943.943065645881,
+ "delay_ms_p95": 4076.9440510930576,
+ "delay_budget_viol_frac": 0.47619047619047616,
+ "drops": 191856.0,
+ "ofdma_on_share": 0.0,
+ "distinct_actions": 2,
+ "modal_schedule": 11,
+ "trace": null
+}

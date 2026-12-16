@@ -1,0 +1,15 @@
+presets10 -- all three published reward presets on the matched stationary data
+built    2026-11-14 15:38:05
+reward   baked into data/presets/preset_<preset>.npz by code/build_presets.py
+         balanced (0.40,0.25,0.35)  energy (0.25,0.15,0.60)  throughput (0.55,0.20,0.25)
+         components kept as r_*_orig so train_offline.py uses the stored scalar
+         and --preset is inert; fqe.py has no --preset flag, which is why the
+         reward is baked in rather than recombined per stage.
+data     matched stationary collection, 2,406 episodes / 101,052 transitions
+eval     seeds 90000-90049, --sp-aligned --sleep-guard-us 0  (evaluate.py does
+         NOT record these in its result json; that omission is how Table II once
+         mixed two configurations unnoticed, so it is stated here)
+caveat   corr(reward, station energy) = -0.0182 / +0.0238 / -0.0507 for
+         balanced / energy / throughput, against -0.4182 for energy-v2.
+         R_network's energy term saturates. Treat energy differences BETWEEN
+         preset rows as near-noise; the informative contrast is preset vs Eq. (1).

@@ -1,0 +1,24 @@
+\begin{table*}[t]
+\centering
+\caption{Separating the $8$\,ms PHY-sleep guard from uplink OFDMA, tuned
+hysteresis policy, $50$ shared evaluation seeds, paired. The scenario defers
+each sleep transition by $8$\,ms whenever the OFDMA bit is set, so enabling
+OFDMA previously changed sleep handling as well. Holding the guard fixed
+leaves a far smaller effect, and the two compose multiplicatively:
+$1.620 \times 1.189 = 1.926$ against a measured $1.926$.}
+\label{tab:guard}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrcr}
+\toprule
+Comparison & $E$ (J) & $\Delta$ & 95\% CI & $p$ \\
+\midrule
+OFDMA on, guard applied vs.\ neither & $293.9$ & $+92.5\,\%$ & $[+89.6, +95.4]$ & $1.8\!\times\!10^{-15}$ \\
+sleep guard alone (OFDMA off) & $247.3$ & $+62.0\,\%$ & $[+60.5, +63.5]$ & $1.8\!\times\!10^{-15}$ \\
+uplink OFDMA alone (guard held fixed) & $293.9$ & $+18.8\,\%$ & $[+17.3, +20.5]$ & $1.8\!\times\!10^{-15}$ \\
+\midrule
+\quad its throughput effect & $16.85$\,Mb/s & $-1.3\,\%$ & $[-3.8, +1.3]$ & $8.9\!\times\!10^{-2}$ \\
+\bottomrule
+\multicolumn{5}{l}{\footnotesize Energies are the mean over the $42$-decision window; $n=49$--$50$ paired seeds.}\\
+\end{tabular}
+\end{table*}

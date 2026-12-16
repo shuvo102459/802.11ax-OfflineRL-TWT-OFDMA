@@ -1,0 +1,22 @@
+\begin{table}[t]
+\centering
+\caption{Station energy by PHY state (J, mean per episode over the sixteen
+stations). Enabling OFDMA does not reduce sleep: the extra energy is spent
+carrier-sense busy and receiving. CCA-busy is charged at ns-3's default
+$273$\,mA against a $50$\,mA idle current; repricing CCA at the receive
+current makes the extra energy $49.8$\,J instead of $113.7$\,J.}
+\label{tab:estates}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrrrr}
+\toprule
+Arm & idle & CCA & TX & RX & sleep \\
+\midrule
+OFDMA off & $22.9$ & $66.4$ & $35.3$ & $64.1$ & $0.4$ \\
+OFDMA on & $21.3$ & $144.7$ & $45.6$ & $91.0$ & $0.3$ \\
+\midrule
+difference & $-1.6$ & $+78.3$ & $+10.2$ & $+26.9$ & $-0.1$ \\
+share of extra & $-1\,\%$ & $+69\,\%$ & $+9\,\%$ & $+24\,\%$ & $-0\,\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}

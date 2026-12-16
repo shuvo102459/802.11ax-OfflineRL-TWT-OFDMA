@@ -1,0 +1,12 @@
+{
+  "_provenance": "Table II of the paper AS ORIGINALLY SUBMITTED, before the evaluation-configuration fix and before the matched re-collection. These five numbers are the only figures in this release that are NOT derived from a shipped per-evaluation json, because the runs behind them predate this release. They are transcribed from the submitted manuscript and are the baseline against which results/summary/config_vs_data.csv and figures/new/fig_decomposition.* measure the two changes.",
+  "_units": "mean station energy over the 42-decision window, joules",
+  "_hand_designed_free_choice_J": 166.49050333297728,
+  "rows": {
+    "iql": 107.3,
+    "dqn": 193.0,
+    "dueling": 194.1,
+    "ddqn": 222.7,
+    "bc": 255.1
+  }
+}

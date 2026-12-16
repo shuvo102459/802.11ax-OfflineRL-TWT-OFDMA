@@ -1,0 +1,31 @@
+\begin{table}[t]
+\centering
+\caption{Eleven-scenario comparison under the \textbf{balanced} reward
+preset, 50 shared seeds on the same simulator. The six non-learned rows
+depend on neither training nor preset. For the learned rows, OFDMA-off
+disables the multi-user scheduler entirely; OFDMA-on installs it so the
+policy's per-decision OFDMA bit takes effect.}
+\label{tab:preset-balanced}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrr|rrr}
+\toprule
+& \multicolumn{3}{c|}{OFDMA off} & \multicolumn{3}{c}{OFDMA on} \\
+Scenario & $E$ & tput & lat & $E$ & tput & lat \\
+ & (J) & (Mb/s) & (ms) & (J) & (Mb/s) & (ms) \\
+\midrule
+No TWT, no OFDMA & 494.8 & 21.91 & 12.0 & \multicolumn{3}{c}{\emph{not applicable}} \\
+OFDMA only (no TWT) & 544.0 & 21.80 & 19.5 & \multicolumn{3}{c}{\emph{not applicable}} \\
+Random TWT only & 230.9 & 14.94 & 174.8 & \multicolumn{3}{c}{\emph{not applicable}} \\
+Random TWT $+$ OFDMA & 313.1 & 16.29 & 149.9 & \multicolumn{3}{c}{\emph{not applicable}} \\
+Static TWT (OFDMA off) & 125.9 & 20.35 & 89.2 & \multicolumn{3}{c}{\emph{not applicable}} \\
+Fixed sched.\ $+$ OFDMA & 151.5 & 20.01 & 96.1 & \multicolumn{3}{c}{\emph{not applicable}} \\
+\midrule
+BC & 343.4 & 18.50 & 105.5 & 367.1 & 18.81 & 100.1 \\
+DQN$+$CQL & 341.6 & 20.05 & 82.0 & 335.3 & 19.86 & 85.6 \\
+Dueling$+$CQL & 309.3 & 20.09 & 84.6 & 325.7 & 20.08 & 84.0 \\
+IQL & 161.5 & 19.26 & 110.7 & 163.4 & 19.21 & 111.0 \\
+DDQN & 294.8 & 15.60 & 154.9 & 301.5 & 15.77 & 153.6 \\
+\bottomrule
+\end{tabular}
+\end{table}

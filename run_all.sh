@@ -19,13 +19,74 @@ mkdir -p "$HERE/results"
 say(){ echo "[$(date '+%F %T')] $*" | tee -a "$LOG"; }
 
 paper(){
-  say "STAGE 7  freeze -> tables -> figures -> pdf"
-  "$PY" "$HERE/analysis-scripts/freeze_results.py" || return 1
-  "$PY" "$HERE/analysis-scripts/gen_tables.py"     || return 1
-  "$PY" "$HERE/analysis-scripts/make_figs.py"      || return 1
+  # Regenerate the learned rows of Table II straight from the per-world
+  # evaluations, rebuild the PDF, then let the two gates check it.
+  #
+  # This used to call freeze_results.py, which reads the original
+  # results/final/ layout. The released tree stores the same evaluations under
+  # results/raw-evaluations/, so that call found nothing, wrote an empty
+  # frozen.json and still exited 0, and the tables downstream came out empty in
+  # silence. freeze_results.py now refuses instead, and this path does not use
+  # it.
+  say "STAGE 7  regenerate Table II -> pdf -> gates"
+  local RE="$HERE/results/raw-evaluations" OUT; OUT="$(mktemp -d)"
+  trap 'rm -rf "$OUT"' RETURN
+  [ -d "$RE/seeds10_matched" ] || { say "  missing $RE/seeds10_matched"; return 1; }
+
+  "$PY" "$HERE/code/analysis/aggregate_seeds10.py" \
+      --root "$RE/seeds10_matched" --hand "$RE/hand_designed_free_choice" \
+      --json "$OUT/table2_matched.json" --tex "$OUT/table2_matched.tex" \
+      >>"$LOG" 2>&1 || { say "  regenerating table2_matched FAILED"; return 1; }
+  say "  table2_matched regenerated from $(find "$RE/seeds10_matched" -name '*.json' | wc -l) evaluations"
+
+  if [ -d "$RE/seeds10_published_reeval" ]; then
+    "$PY" "$HERE/code/analysis/aggregate_seeds10.py" \
+        --root "$RE/seeds10_published_reeval" --hand "$RE/hand_designed_free_choice" \
+        --json "$OUT/table2_published_reeval.json" --tex "$OUT/table2_published_reeval.tex" \
+        >>"$LOG" 2>&1 || { say "  regenerating table2_published_reeval FAILED"; return 1; }
+    say "  table2_published_reeval regenerated"
+  fi
+
+  # Compare, never overwrite. The tracked tables carry provenance paths from
+  # the machine that produced them, and a clone that merely checks itself must
+  # not leave the working tree looking modified.
+  "$PY" - "$OUT/table2_matched.json" "$HERE/results/tables/table2_matched.json" <<'PYCMP' >>"$LOG" 2>&1 || { say "  regenerated numbers differ from results/tables/"; return 1; }
+import json, sys
+a, b = (json.load(open(f)) for f in sys.argv[1:3])
+keys = ("algo","E","sd","throughput","backlog_ms","over3s","ofdma","d_hand_pct","oracle_pct","n_fits","n_seeds")
+bad = 0
+for ra, rb in zip(sorted(a["rows"], key=lambda r: r["algo"]), sorted(b["rows"], key=lambda r: r["algo"])):
+    for k in keys:
+        va, vb = ra[k], rb[k]
+        ok = abs(va - vb) < 1e-9 if isinstance(va, float) else va == vb
+        if not ok:
+            print("  %s.%s: regenerated %s vs tracked %s" % (ra["algo"], k, va, vb)); bad += 1
+if abs(a["hand_mean_J"] - b["hand_mean_J"]) > 1e-9:
+    print("  hand_mean_J differs"); bad += 1
+sys.exit(1 if bad else 0)
+PYCMP
+  say "  regenerated numbers match results/tables/ exactly"
+
+  # The learned block the paper prints must equal the block just regenerated.
+  # A mismatch means the paper is quoting numbers the data no longer supports.
+  if ! grep -v '^%' "$OUT/table2_matched.tex" | grep -q . ; then
+    say "  regenerated table is empty"; return 1
+  fi
+  local missing=0 line
+  while IFS= read -r line; do
+    case "$line" in \%*|"") continue ;; esac
+    grep -qF -- "$line" "$HERE/paper/tables/tab_main.tex" || { say "  NOT IN PAPER: $line"; missing=1; }
+  done < "$OUT/table2_matched.tex"
+  [ "$missing" -eq 0 ] || { say "  paper Table II disagrees with the regenerated data"; return 1; }
+  say "  every regenerated row matches paper/tables/tab_main.tex"
+
   ( cd "$HERE/paper" && latexmk -pdf -interaction=nonstopmode main.tex >/dev/null 2>&1 )
   local p; p=$(pdfinfo "$HERE/paper/main.pdf" 2>/dev/null | awk '/^Pages/{print $2}')
   say "  paper built: ${p:-?} pages"
+
+  "$PY" "$HERE/verify/check_claims.py"      >>"$LOG" 2>&1 || { say "  check_claims FAILED"; return 1; }
+  "$PY" "$HERE/verify/check_data_claims.py" >>"$LOG" 2>&1 || { say "  check_data_claims FAILED"; return 1; }
+  say "  both gates passed"
 }
 
 if [ "${1:-}" = "--paper-only" ]; then paper; exit $?; fi
