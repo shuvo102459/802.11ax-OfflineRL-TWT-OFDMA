@@ -91,6 +91,35 @@ PYCMP
 
 if [ "${1:-}" = "--paper-only" ]; then paper; exit $?; fi
 
+# The stages below re-collect the raw episodes and retrain from scratch: about
+# 70 h on 8 cores, and they start from per-episode jsonl logs that this
+# repository does not ship. What it ships is everything downstream of that --
+# the built datasets, the 12,550 raw evaluations, the trained curves and the
+# frozen tables -- which is what --paper-only consumes.
+#
+# Without this check the run got as far as stage 1, printed `flock: 7: Bad file
+# descriptor`, and then died inside 3-build-energy-reward.py on a missing
+# data/stat_ofdma.npz. Three screens of output, none of it saying that the
+# bare invocation cannot work on a clone.
+if [ ! -f "$HERE/data/stat_ofdma.npz" ] && [ ! -f "$HERE/results/FINAL_DONE" ]; then
+  say "the raw-collection inputs are not in this repository"
+  cat <<EOF
+  run_all.sh with no arguments re-runs the whole study from raw episode logs,
+  which takes about 70 h and needs data/stat_ofdma.npz. That file is an
+  intermediate of the collection stage and is not shipped.
+
+  To rebuild the paper from the frozen results that ARE shipped, which is what
+  README.md documents and what reproduces every number in it:
+
+      ./run_all.sh --paper-only
+
+  To re-run the collection too, put the raw episode jsonl logs under data/ and
+  invoke this script again; stage 1 writes results/FINAL_DONE when it finishes
+  and every later stage skips on its own marker.
+EOF
+  exit 3
+fi
+
 say "===== pipeline start ====="
 stage(){ # stage <n> <marker> <script...>
   local n="$1" marker="$2"; shift 2
@@ -100,7 +129,16 @@ stage(){ # stage <n> <marker> <script...>
 }
 
 stage 1 FINAL_DONE      "$HERE/collect-scripts/1-collect-dataset.sh"
-"$PY" "$HERE/collect-scripts/3-build-energy-reward.py" || exit 1
+# Gated on its own output, like every other stage. It used to sit outside the
+# stage wrapper and so re-ran on every invocation, including runs where all the
+# work was already done.
+if [ -f "$HERE/data/stat_e2.npz" ]; then
+  say "STAGE 1b  already complete (data/stat_e2.npz)"
+else
+  say "STAGE 1b  build the energy reward"
+  "$PY" "$HERE/collect-scripts/3-build-energy-reward.py" \
+    || { say "STAGE 1b FAILED -- fix, then re-run run_all.sh"; exit 1; }
+fi
 stage 2 SEEDS10_DONE    "$HERE/offline-rl-scripts/1-train-all-seeds.sh"
 stage 3 FQE_DONE        "$HERE/offline-rl-scripts/2-select-checkpoints.sh"
 stage 4 ROWS_DONE       "$HERE/eval-scripts/1-baseline-rows.sh"

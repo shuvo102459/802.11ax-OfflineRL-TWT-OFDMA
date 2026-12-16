@@ -156,7 +156,12 @@ def fig_perfit(tdir, out):
             ha="right")
     ax.set_yticks(range(len(ORDER)))
     ax.set_yticklabels([NM[a] for a in ORDER]); ax.invert_yaxis()
-    ax.set_xlabel("station energy over the window (J) -- one point per trained fit")
+    # Just the quantity and its unit. The trailing "-- one point per trained
+    # fit" was 0.38 pt wider than the page tight-bbox gave it, so "fit" was
+    # clipped off the published PDF and the label read "...per trained". The
+    # caption already says "one point per training seed, ten per method", so
+    # the clause was redundant with the one place a reader actually looks.
+    ax.set_xlabel("station energy over the window (J)")
     ax.tick_params(axis="y", length=0); ax.spines["left"].set_visible(False)
     ax.grid(axis="x", color="#E8E8E8", lw=0.5); ax.set_axisbelow(True)
     ax.margins(y=0.30)
