@@ -174,6 +174,10 @@ verify/
                               every other tracked pdf and markdown file against
                               the retracted-claims list, and the manifest
   check_data_claims.py        asserts the saturation and correlation claims, from the npz
+  check_camera_ready.sh       builds the NAMED version in a scratch directory
+                              and asserts it also fits. check_claims.py reads
+                              the anonymous build, so without this the named one
+                              can reach ten pages unnoticed, which it did.
   make_manifest.sh            rewrites MANIFEST.sha256 over every tracked file.
                               Run it last, after the paper is rebuilt.
 ```
@@ -191,7 +195,10 @@ $PY verify/check_claims.py paper/main.pdf
 # 1b. the same, for the claims about the DATA   -> 12 passed, 0 failed
 $PY verify/check_data_claims.py data/datasets
 
-# 1c. after changing ANYTHING, refresh the checksums, then re-run step 1
+# 1c. the other build: \anonfalse, author block, same 9-page limit
+./verify/check_camera_ready.sh
+
+# 1d. after changing ANYTHING, refresh the checksums, then re-run step 1
 ./verify/make_manifest.sh
 
 # 2. rebuild any table from its raw evaluations

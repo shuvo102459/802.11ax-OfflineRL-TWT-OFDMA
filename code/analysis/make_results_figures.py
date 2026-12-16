@@ -199,7 +199,7 @@ def fig_ablation(tdir, out):
     # the float to one column WITHOUT redrawing would have scaled the PDF by
     # 0.49 and rendered every 8 pt label at 3.9 pt, so the geometry changes
     # here instead and the type stays the size it was.
-    fig, axes = plt.subplots(2, 2, figsize=(DCOL, 3.6) if WIDE else (COL, 4.1))
+    fig, axes = plt.subplots(2, 2, figsize=(DCOL, 3.6) if WIDE else (COL, 3.85))
     w = 0.2
     for ax, (lab, key, ref, note, lpos) in zip(axes.ravel(), panels):
         x = np.arange(len(ORDER))
@@ -261,7 +261,7 @@ def fig_training(cdir, out):
     if WIDE:
         fig, axes = plt.subplots(1, 2, figsize=(DCOL, 2.5))
     else:
-        fig, axes = plt.subplots(2, 1, figsize=(COL, 4.0))
+        fig, axes = plt.subplots(2, 1, figsize=(COL, 3.8))
     for a in ORDER:
         fs = sorted(glob.glob(os.path.join(cdir, f"model_ms*_{a}_curve.npz")))
         if not fs:
