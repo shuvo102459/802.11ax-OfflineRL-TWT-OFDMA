@@ -1,9 +1,21 @@
 \documentclass[conference]{IEEEtran}
-% IEEE conference format (10pt, single-blind). Venue not yet fixed; the 2026-11-16
-% build runs to 10 pages with 7 figures and 4 tables (page 10 is 59 words of
-% references), which the author has accepted.
+% IEEE conference format, 10pt. Target: IEEE SECON 2027 (Lisbon, 5-7 May 2027).
+%
+% SECON RULES THIS BUILD HAS TO MEET, both of which reject without review:
+%   9 pages MAXIMUM, counting every figure, reference and appendix.
+%   DOUBLE-BLIND. No author names, no affiliation, no self-identifying phrase,
+%   and no link that resolves to an author.
+%
+% \anontrue below is the submission build. Flip it to \anonfalse for the
+% camera-ready and the author block, the repository link and the coauthor
+% attribution all come back. Keep both builds under the page limit: the named
+% author block is taller than the anonymous one, so check the camera-ready
+% separately rather than assuming it still fits.
+%
 % This is the NON-STATIONARY / joint TWT+OFDMA study. It is a separate paper from
 % the earlier submission, which is left untouched.
+\newif\ifanon
+\anontrue
 
 \usepackage{cite}
 \usepackage{amsmath,amssymb,amsfonts}
@@ -34,6 +46,9 @@
 An Offline Reinforcement Learning Study of Joint\\
 Scheduling in IEEE 802.11ax}
 
+\ifanon
+\author{\IEEEauthorblockN{}\IEEEauthorblockA{}}
+\else
 \author{
 \IEEEauthorblockN{Ahmed Selim Anwar, Ahmed Maksud, Joarder Jafor Sadique,\\
 Charles Wiame, and Marcelo Menezes De Carvalho}
@@ -41,6 +56,7 @@ Charles Wiame, and Marcelo Menezes De Carvalho}
 San Marcos, TX, USA\\
 Emails: \{ahmed.selim.anwar, poy18, jjsadique, cwiame, mmcarvalho\}@txstate.edu}
 }
+\fi
 
 \maketitle
 \input{sections/abstract}

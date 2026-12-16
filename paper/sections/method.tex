@@ -90,10 +90,10 @@ draw is uniform, so a draw's propensity is exactly $1/760$. Because it redraws
 only every tenth decision, an episode carries about $4.2$ independent draws
 rather than $42$, and treating each decision as independent would overstate the
 effective sample size. The target
-is the problem---a deterministic greedy policy puts all mass on one action, so
+is the problem. A deterministic greedy policy puts all mass on one action, so
 the overlap is tiny: tens of matching pairs among $15{,}162$ held-out
-transitions, and since index equality misses encodings that alias onto the same
-configuration, even that is a lower bound. We rank by fitted Q evaluation~\cite{le2019fqe} on
+transitions, and since equality of the index in Eq.~\ref{eq:action} misses encodings that
+alias onto the same configuration, even that is a lower bound. We rank by fitted Q evaluation~\cite{le2019fqe} on
 held-out episode starts and validate that ranking against the simulator.
 
 \begin{algorithm}[t]

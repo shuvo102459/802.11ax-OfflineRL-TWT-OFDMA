@@ -31,8 +31,12 @@ import numpy as np
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
 
 COL, DCOL = 3.5, 7.16
+# The paper targets a 9-page limit, so the two multi-panel figures are drawn
+# one column wide. Set FIGWIDE=1 to get the original double-column layout.
+WIDE = bool(int(os.environ.get("FIGWIDE", "0")))
 OK = {"blue": "#0072B2", "orange": "#E69F00", "green": "#009E73",
       "red": "#D55E00", "purple": "#CC79A7", "sky": "#56B4E9",
       "yellow": "#F0E442", "grey": "#555555"}
@@ -43,6 +47,12 @@ ALGO_C = {"iql": OK["blue"], "dueling": OK["green"], "dqn": OK["sky"],
           "ddqn": OK["red"], "bc": OK["purple"]}
 SHORT = {"iql": "IQL", "dueling": "Dueling\n+CQL", "dqn": "DQN\n+CQL",
          "ddqn": "DDQN", "bc": "BC"}
+# One column gives each of the five bar groups about 18 pt of x axis, which
+# no two-line name fits horizontally, so at COL the names go on one line
+# and tilt. Tilted labels read along their own baseline, so the width they
+# need is the projection, not the string.
+SHORT_COL = {"iql": "IQL", "dueling": "Duel+CQL", "dqn": "DQN+CQL",
+             "ddqn": "DDQN", "bc": "BC"}
 ALGO_M = {"iql": "D", "dueling": "o", "dqn": "s", "ddqn": "^", "bc": "v"}
 
 plt.rcParams.update({
@@ -184,7 +194,12 @@ def fig_ablation(tdir, out):
               ("decisions over 3 s backlog", "over3s", 0.41, "lower is better",
                (-0.45, "left", "bottom")),
               ("OFDMA share", "ofdma", 0.0, None, None)]
-    fig, axes = plt.subplots(2, 2, figsize=(DCOL, 3.6))
+    # Single column by default. These two panels used to be drawn at DCOL and
+    # placed in a figure*, which cost about a page of a 9-page budget. Dropping
+    # the float to one column WITHOUT redrawing would have scaled the PDF by
+    # 0.49 and rendered every 8 pt label at 3.9 pt, so the geometry changes
+    # here instead and the type stays the size it was.
+    fig, axes = plt.subplots(2, 2, figsize=(DCOL, 3.6) if WIDE else (COL, 4.1))
     w = 0.2
     for ax, (lab, key, ref, note, lpos) in zip(axes.ravel(), panels):
         x = np.arange(len(ORDER))
@@ -194,25 +209,59 @@ def fig_ablation(tdir, out):
                    edgecolor="white", linewidth=0.5, zorder=3)
         if ref:
             ax.axhline(ref, color=OK["grey"], ls="--", lw=1.0, zorder=4)
-            lx, lha, lva = lpos
-            ax.annotate("hand-designed", (lx, ref), fontsize=5.5,
-                        color=OK["grey"], ha=lha, va=lva)
-        ax.set_xticks(x); ax.set_xticklabels([SHORT[a] for a in ORDER], fontsize=6, linespacing=0.9)
+            if WIDE:
+                lx, lha, lva = lpos
+                ax.annotate("hand-designed", (lx, ref), fontsize=5.5,
+                            color=OK["grey"], ha=lha, va=lva)
+            # At COL the word is about two bar groups wide, and in the
+            # energy panel every patch of axis next to the line already has
+            # a bar in it, so the label would have to sit on top of the
+            # data. The line goes in the legend instead and is annotated
+            # nowhere.
+        ax.set_xticks(x)
+        if WIDE:
+            ax.set_xticklabels([SHORT[a] for a in ORDER], fontsize=6,
+                               linespacing=0.9)
+        else:
+            ax.set_xticklabels([SHORT_COL[a] for a in ORDER], fontsize=6,
+                               rotation=35, ha="right",
+                               rotation_mode="anchor")
         ax.set_ylabel(lab, fontsize=7)
         if note:
             ax.set_title(note, fontsize=6, color=OK["grey"], loc="right")
         ax.grid(axis="y", color="#E8E8E8", lw=0.5); ax.set_axisbelow(True)
-    axes[0, 0].legend(frameon=False, fontsize=6.2, ncol=4, loc="upper center",
-                      bbox_to_anchor=(1.05, 1.38), columnspacing=1.2,
-                      handletextpad=0.4)
-    fig.subplots_adjust(left=0.075, right=0.985, top=0.89, bottom=0.105,
-                        wspace=0.26, hspace=0.46)
-    save(fig, out, "fig_ablation", tight=False)
+    if WIDE:
+        axes[0, 0].legend(frameon=False, fontsize=6.2, ncol=4,
+                          loc="upper center", bbox_to_anchor=(1.05, 1.38),
+                          columnspacing=1.2, handletextpad=0.4)
+    else:
+        h, l = axes[0, 0].get_legend_handles_labels()
+        h.append(Line2D([], [], color=OK["grey"], ls="--", lw=1.0))
+        l.append("hand-designed")
+        axes[0, 0].legend(h, l, frameon=False, fontsize=6.2, ncol=3,
+                          loc="upper center", bbox_to_anchor=(1.10, 1.52),
+                          columnspacing=1.0, handletextpad=0.4)
+    if WIDE:
+        fig.subplots_adjust(left=0.075, right=0.985, top=0.89, bottom=0.105,
+                            wspace=0.26, hspace=0.46)
+        save(fig, out, "fig_ablation", tight=False)
+    else:
+        # 0.075 of 3.5 in is 0.26 in, which is narrower than the y tick
+        # labels plus the axis label, so both left panels lost their
+        # ylabel entirely. Let the layout engine measure it instead of
+        # carrying a second set of hand-tuned margins.
+        fig.subplots_adjust(top=0.865, bottom=0.06, wspace=0.40, hspace=0.46)
+        save(fig, out, "fig_ablation")
 
 
 # -------------------------------------------------------------- fig_training
 def fig_training(cdir, out):
-    fig, axes = plt.subplots(1, 2, figsize=(DCOL, 2.5))
+    # Side by side at DCOL, stacked at COL: two panels squeezed into half a
+    # column each would leave the epoch axis unreadable.
+    if WIDE:
+        fig, axes = plt.subplots(1, 2, figsize=(DCOL, 2.5))
+    else:
+        fig, axes = plt.subplots(2, 1, figsize=(COL, 4.0))
     for a in ORDER:
         fs = sorted(glob.glob(os.path.join(cdir, f"model_ms*_{a}_curve.npz")))
         if not fs:
@@ -231,9 +280,18 @@ def fig_training(cdir, out):
     axes[0].annotate("mean $\\pm$ 1 s.d. over the 10 training seeds",
                      xy=(0.97, 0.04), xycoords="axes fraction", fontsize=6,
                      color=OK["grey"], ha="right")
-    axes[1].annotate("DDQN's value estimate saturates at the\n$\\pm 50$ target clip: the divergence that\nexplains its rank in Table I",
-                     xy=(55, 49), xytext=(78, 36), fontsize=6, color=OK["red"],
-                     arrowprops=dict(arrowstyle="->", color=OK["red"], lw=0.8))
+    if WIDE:
+        axes[1].annotate("DDQN's value estimate saturates at the\n$\\pm 50$ target clip: the divergence that\nexplains its rank in Table II",
+                         xy=(55, 49), xytext=(78, 36), fontsize=6, color=OK["red"],
+                         arrowprops=dict(arrowstyle="->", color=OK["red"], lw=0.8))
+    else:
+        # Shorter, and placed BELOW the saturated curve rather than to its
+        # right, where one column leaves no room. The caption carries the
+        # rest of the sentence.
+        axes[1].annotate("saturates at the $\\pm 50$ clip",
+                         xy=(60, 49), xytext=(84, 30), fontsize=6,
+                         color=OK["red"], ha="center",
+                         arrowprops=dict(arrowstyle="->", color=OK["red"], lw=0.8))
     axes[1].legend(frameon=False, fontsize=6.4, ncol=2, loc="upper center",
                    bbox_to_anchor=(0.5, -0.26), columnspacing=1.4)
     axes[0].annotate("DDQN collapses at epoch ~40", xy=(42, -0.3), xytext=(60, 0.08),

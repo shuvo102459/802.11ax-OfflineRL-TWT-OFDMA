@@ -109,7 +109,9 @@ CORRECTIONS.md                five figures corrected in the 2026-11-15 audit, an
 MANIFEST.sha256               checksum of every file here
 
 paper/                        the manuscript, built and verified
-  main.pdf                    8 pages, 0 errors, 0 overfull boxes
+  main.pdf                    9 pages, 0 errors, 0 overfull boxes
+                              (SECON's limit is 9, and the build is anonymous:
+                               flip \anonfalse in main.tex for camera-ready)
   main.tex, sections/, tables/, figures/, refs.bib
 
 results/
@@ -128,10 +130,14 @@ results/
     presets10/                  7,500   reward ablation
 
 figures/
-  paper/                      the 8 figures as published
-  new/                        the two results that had none
+  paper/                      the figures of the earlier, superseded build
+  new/                        the six drawn for this one, all single column
+    fig_pareto.*                energy against throughput, all fourteen arms
+    fig_perfit.*                every trained fit, not a mean
     fig_decomposition.*         which change moved Table II
-    fig_reward_ablation.*       the four rewards
+    fig_ablation.*              the reward ablation on four metrics
+    fig_training.*              validation reward and FQE value against epoch
+    fig_reward_ablation.*       the four rewards (not used by the paper)
 
 data/
   datasets/                   the training data, reward baked in
@@ -153,12 +159,23 @@ code/
   analysis/
     aggregate_seeds10.py        every table here came from this
     build_presets.py            bakes each reward into its own npz
-    make_figures.py             figures/new, straight from results/tables
+    make_figures.py             fig_decomposition and fig_reward_ablation,
+                                straight from results/tables
+    make_results_figures.py     fig_pareto, fig_perfit, fig_ablation,
+                                fig_training, same source. Both scripts draw
+                                for ONE column by default, which is what the
+                                paper places them at; FIGWIDE=1 gives the older
+                                double-column geometry for slides or a poster.
     make_summaries.py           results/summary, same source
 
 verify/
-  check_claims.py             asserts what the rendered PDF does and does not say
+  check_claims.py             asserts what the rendered PDF does and does not say,
+                              plus the 9-page limit, the double-blind strings,
+                              every other tracked pdf and markdown file against
+                              the retracted-claims list, and the manifest
   check_data_claims.py        asserts the saturation and correlation claims, from the npz
+  make_manifest.sh            rewrites MANIFEST.sha256 over every tracked file.
+                              Run it last, after the paper is rebuilt.
 ```
 
 ---
@@ -168,11 +185,14 @@ verify/
 ```bash
 PY=/home/shuvo/NS3-project/EHRL/bin/python3.11
 
-# 1. the claim verifier against the built paper -> 104 passed, 0 failed, 8 pages
+# 1. the claim verifier against the built paper -> 117 passed, 0 failed, 9 pages
 $PY verify/check_claims.py paper/main.pdf
 
 # 1b. the same, for the claims about the DATA   -> 12 passed, 0 failed
 $PY verify/check_data_claims.py data/datasets
+
+# 1c. after changing ANYTHING, refresh the checksums, then re-run step 1
+./verify/make_manifest.sh
 
 # 2. rebuild any table from its raw evaluations
 $PY code/analysis/aggregate_seeds10.py \
@@ -182,6 +202,8 @@ $PY code/analysis/aggregate_seeds10.py \
 
 # 3. regenerate the figures and CSVs from the tables
 $PY code/analysis/make_figures.py   results/tables results/figures-check
+$PY code/analysis/make_results_figures.py \
+      results/tables results/figures-check data/training-curves
 $PY code/analysis/make_summaries.py results/tables results/summary-check
 ```
 
@@ -193,7 +215,17 @@ not evidence about a new one.
 **Every guard in `check_claims.py` has been negative-tested.** The 20 guards
 added for these two results fail against the pre-edit PDF and pass against the
 current one, and the 4 guards that forbid the retracted text fail against a PDF
-rebuilt specifically to contain it. This matters because an earlier guard in this
+rebuilt specifically to contain it. The 9 guards added for SECON were tested the
+same way: the page guard against an 18-page PDF, the 6 blind guards against the
+camera-ready build with an `\anontrue` source beside it (5 fire; the sixth, the
+one that forbids a first-person self-citation, fires against a PDF written to
+contain the phrase), the stray-PDF sweep against `paper/paper.pdf`, a superseded
+build that sat in this repository carrying 12 retracted strings while every
+other check passed because every other check reads one file, and the markdown
+sweep against a README with the superseded training-episode count put back. That last one
+is tested in both directions, because it has to fire on a stale number stated as
+fact and stay quiet on the same number quoted in the corrections section below,
+which exists to record what the withdrawn claim was. This matters because an earlier guard in this
 same file searched for a LaTeX-escaped string that `pdftotext` output can never
 contain, and so passed vacuously for weeks.
 

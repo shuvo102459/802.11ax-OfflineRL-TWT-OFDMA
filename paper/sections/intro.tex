@@ -17,8 +17,8 @@ every OFDMA round draws on the airtime and the radio states TWT is trying to
 conserve.
 
 No single setting serves a whole cell. A basic service set carries mixed
-traffic---latency-sensitive video, periodic telemetry and voice
-together~\cite{yang2021twt,tan2024drl}---and a schedule tuned for light
+traffic, with latency-sensitive video, periodic telemetry and voice
+together~\cite{yang2021twt,tan2024drl}, and a schedule tuned for light
 telemetry is wasteful under a video burst. A controller must adapt, which
 raises how it should be obtained.
 
@@ -31,7 +31,7 @@ degradation~\cite{wydmanski2021contention,yang2024offline}.
 Offline reinforcement learning avoids both
 costs~\cite{levine2020offline}. A policy is trained from an already-collected
 dataset and never acts on the network while learning, so it needs neither
-exploration nor expert-labelled actions---though the state features, reward and
+exploration nor expert-labelled actions, though the state features, reward and
 action catalogue remain design choices. The price is
 distribution shift, for which conservative value estimation is the standard
 remedy~\cite{kumar2020cql,kostrikov2022iql}. Its wireless applications
@@ -41,19 +41,22 @@ largely unexamined.
 
 We apply it to joint TWT and OFDMA control. Once per decision window the
 access point selects a TWT schedule, a station-to-group assignment and whether
-uplink OFDMA is enabled---a 760-way discrete action. Making the OFDMA bit part
+uplink OFDMA is enabled, a 760-way discrete action. Making the OFDMA bit part
 of the action rather than a property of the run is what makes the problem joint.
 Five offline algorithms are trained on $101{,}052$ transitions logged in ns-3.44
 and compared against hand-designed and non-adaptive baselines.
 
-Our contributions are the following.\footnote{Code, the ns-3 scenario and the
-frozen results that generate every table and figure:
-\url{https://github.com/shuvo102459/802.11ax-OfflineRL-TWT-OFDMA}}
+Our contributions are the following.\footnote{\ifanon Code, the ns-3 scenario
+and the frozen results that generate every table and figure will be released
+publicly; the repository is withheld here because its name identifies the
+authors.\else Code, the ns-3 scenario and the frozen results that generate every
+table and figure:
+\url{https://github.com/shuvo102459/802.11ax-OfflineRL-TWT-OFDMA}\fi}
 \begin{itemize}
 \item A policy learned without online interaction or expert-set thresholds that
 cuts station energy against a tuned hand-designed controller at higher
 throughput, holding across ten training runs and against every fixed schedule
-tested---its advantage coming from switching schedules, not from finding a
+tested. Its advantage comes from switching schedules, not from finding a
 better static one.
 \item Evidence that at this operating point enabling the uplink scheduler
 raises energy at every TWT configuration tested, and that a learned policy and

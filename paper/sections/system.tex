@@ -33,8 +33,8 @@ encodings therefore realise $400$ distinct configurations.
   \emph{Bottom:} a trigger exchange on its own scale. A solicited station must
   remain awake throughout, receiving and then transmitting its reply. The
   shaded box marks the $5.8$\,ms the scheduler reserves before admitting an
-  exchange---trigger, two short interframe spaces, a maximum-duration
-  trigger-based PPDU and the acknowledgement---which is what makes uplink OFDMA
+  exchange (trigger, two short interframe spaces, a maximum-duration
+  trigger-based PPDU and the acknowledgement), which is what makes uplink OFDMA
   compete with the schedule for awake time.}
   \label{fig:system}
 \end{figure}
@@ -44,7 +44,10 @@ encodings therefore realise $400$ distinct configurations.
 When uplink OFDMA is enabled the access point sends a trigger frame naming a
 set of stations and the resource unit each may use; those stations reply
 simultaneously in a trigger-based PPDU. Contention is replaced by scheduling at
-a cost: a solicited station is awake for the whole exchange. A station outside
+a cost: a solicited station is awake for the whole exchange.
+Fig.~\ref{fig:system} puts the two timescales together, the beacon interval the
+schedule partitions and the trigger exchange that has to fit inside one service
+period. A station outside
 its service period cannot be solicited at all, so OFDMA multiplexes only
 \emph{within} the awake group while consuming part of the window the schedule
 was keeping short. The scheduler solicits at most four

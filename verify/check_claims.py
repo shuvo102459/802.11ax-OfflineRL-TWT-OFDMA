@@ -15,7 +15,7 @@ as the PRESENT one: it pins claims that were wrong and must not come back.
 
 Usage:  python3 check_claims.py [../paper/main.pdf]
 """
-import os, re, subprocess, sys
+import hashlib, os, re, subprocess, sys
 
 PRESENT = [
     ("hold: changes at 10/20/30/40",      "changes only at decisions 10, 20, 30 and"),
@@ -59,6 +59,24 @@ PRESENT = [
     ("retrain: CQL variants cross over",  "+15.9 -> -12.1"),
     ("retrain: 2,406 stationary episodes","2,406 stationary episodes"),
     ("retrain: worst IQL fit still wins", "108.2"),
+]
+
+# SECON 2027: nine pages maximum, counting figures, references and appendices.
+PAGE_LIMIT = 9
+
+# SECON 2027 is double-blind, and "papers that do not conform to our
+# double-blind submission policies will be rejected without review". These are
+# the strings that identify the authors. Maksud and Carvalho are NOT here: they
+# are cited in the third person, which the policy asks for, and the citation has
+# to survive. The author block, the affiliation, the e-mail domain and the
+# repository name are what must not appear.
+IDENTIFYING = [
+    ("no author block",       "ahmed selim anwar"),
+    ("no first-person self-citation", "our earlier work"),
+    ("no affiliation",        "texas state university"),
+    ("no department line",    "department of electrical engineering"),
+    ("no e-mail domain",      "txstate.edu"),
+    ("no repository owner",   "shuvo102459"),
 ]
 
 ABSENT = [
@@ -261,7 +279,145 @@ def main():
 
     pages = subprocess.run(["pdfinfo", pdf], capture_output=True, text=True).stdout
     m = re.search(r"^Pages:\s+(\d+)", pages, re.M)
-    print(f"\n{npass} passed, {nfail} failed   (pages: {m.group(1) if m else '?'})")
+    npage = int(m.group(1)) if m else 0
+    print()
+
+    # ---- the two conditions SECON rejects a paper for without reading it ----
+    #
+    # Both are checked here rather than left to a reader's eye, because both are
+    # silent: a tenth page and a surviving author name each build cleanly.
+    ok = 0 < npage <= PAGE_LIMIT
+    npass += ok; nfail += not ok
+    print(f"{'PASS' if ok else '**FAIL**':9s} limit  : {npage} pages, limit {PAGE_LIMIT}")
+
+    # Only the anonymous build has to hide the authors, and which build this is
+    # comes from the source rather than from a flag, so the two cannot drift.
+    src = os.path.join(os.path.dirname(os.path.abspath(pdf)), "main.tex")
+    anon = None
+    if os.path.exists(src):
+        anon = bool(re.search(r"^\s*\\anontrue\s*$", open(src).read(), re.M))
+    if anon:
+        for lab, needle in IDENTIFYING:
+            ok = needle.lower() not in t
+            npass += ok; nfail += not ok
+            print(f"{'PASS' if ok else '**FAIL**':9s} blind  : {lab}")
+    else:
+        print(f"{'skip':9s} blind  : main.tex is not \\anontrue, so this is the "
+              "camera-ready build")
+
+    # ---- every OTHER pdf this repo publishes, against the same ABSENT list ----
+    #
+    # A superseded build sitting beside the current one passes every check above,
+    # because every check above reads one file. paper/paper.pdf carried eleven
+    # retracted strings for weeks for exactly that reason. The sweep is over the
+    # tracked files, since those are the ones a reader of the repository gets.
+    strays = []
+    try:
+        root = os.path.dirname(os.path.dirname(os.path.abspath(pdf)))
+        listed = subprocess.run(["git", "-C", root, "ls-files", "*.pdf"],
+                                capture_output=True, text=True, check=True).stdout
+        here_pdf = os.path.realpath(pdf)
+        for rel in listed.split():
+            full = os.path.join(root, rel)
+            if not os.path.exists(full) or os.path.realpath(full) == here_pdf:
+                continue
+            other = subprocess.run(["pdftotext", full, "-"], capture_output=True,
+                                   text=True).stdout
+            o = re.sub(r"\s+", " ", re.sub(r"[\u2010-\u2015\u2212]", "-", other)).lower()
+            hit = [lab for lab, needle in ABSENT if needle.lower() in o]
+            if hit:
+                strays.append((rel, hit))
+    except (FileNotFoundError, subprocess.CalledProcessError):
+        print(f"{'skip':9s} strays : not a git checkout, so no sweep of other pdfs")
+    else:
+        ok = not strays
+        npass += ok; nfail += not ok
+        print(f"{'PASS' if ok else '**FAIL**':9s} strays : "
+              f"no other tracked pdf carries a retracted claim")
+        for rel, hit in strays:
+            print(f"             {rel}: {len(hit)} of them, e.g. {hit[0]}")
+
+    # ---- the markdown this repository ships, against the same ABSENT list ----
+    #
+    # A reader of the repository reads the README before the PDF, so a retracted
+    # number surviving there is as public as one in the paper. Quoted spans are
+    # stripped first: the corrections section has to be able to say what the
+    # withdrawn claim WAS, and it does that inside quotation marks, which is the
+    # difference between recording a claim and making one.
+    mdbad = []
+    try:
+        root = os.path.dirname(os.path.dirname(os.path.abspath(pdf)))
+        listed = subprocess.run(["git", "-C", root, "ls-files", "*.md"],
+                                capture_output=True, text=True, check=True).stdout
+        for rel in listed.split():
+            full = os.path.join(root, rel)
+            if not os.path.exists(full):
+                continue
+            raw = open(full, errors="ignore").read()
+            # drop quoted spans and code spans, then normalise like the pdf text
+            bare = re.sub(r'"[^"]*"|\u201c[^\u201d]*\u201d|`[^`]*`', " ", raw)
+            bare = re.sub(r"\s+", " ", re.sub(r"[\u2010-\u2015\u2212]", "-", bare)).lower()
+            hit = [lab for lab, needle in ABSENT if needle.lower() in bare]
+            if hit:
+                mdbad.append((rel, hit))
+    except (FileNotFoundError, subprocess.CalledProcessError):
+        print(f"{'skip':9s} docs   : not a git checkout, so no sweep of the markdown")
+    else:
+        ok = not mdbad
+        npass += ok; nfail += not ok
+        print(f"{'PASS' if ok else '**FAIL**':9s} docs   : "
+              f"no tracked markdown asserts a retracted claim")
+        for rel, hit in mdbad:
+            print(f"             {rel}: {len(hit)} of them, e.g. {hit[0]}")
+
+    # ---- MANIFEST.sha256 against the tree it claims to describe ----
+    #
+    # The manifest is how a reader tells whether the copy they hold is the copy
+    # that produced the numbers, which is worth nothing if it is stale. It was
+    # written once at release time and nothing kept it current: five entries
+    # were already wrong by the time this check was added. Both directions
+    # matter, a changed file and an uncovered one, because a manifest that
+    # simply omits a file reports no error at all.
+    try:
+        root = os.path.dirname(os.path.dirname(os.path.abspath(pdf)))
+        man = os.path.join(root, "MANIFEST.sha256")
+        listed = subprocess.run(["git", "-C", root, "ls-files"],
+                                capture_output=True, text=True, check=True).stdout.split("\n")
+        tracked = {f for f in listed if f and f != "MANIFEST.sha256"}
+        recorded, changed = set(), []
+        for line in open(man):
+            h, _, rel = line.partition("  ")
+            # removeprefix, not lstrip: lstrip("./") strips a set of
+            # characters, so "./.gitignore" came back as "gitignore".
+            rel = rel.strip().removeprefix("./")
+            if not rel:
+                continue
+            recorded.add(rel)
+            full = os.path.join(root, rel)
+            if not os.path.exists(full):
+                changed.append(rel)
+                continue
+            got = hashlib.sha256(open(full, "rb").read()).hexdigest()
+            if got != h.strip():
+                changed.append(rel)
+        missing = sorted(tracked - recorded)
+    except (FileNotFoundError, subprocess.CalledProcessError, OSError):
+        print(f"{'skip':9s} manifest: no MANIFEST.sha256 or not a git checkout")
+    else:
+        ok = not changed and not missing
+        npass += ok; nfail += not ok
+        print(f"{'PASS' if ok else '**FAIL**':9s} manifest: "
+              f"{len(recorded)} files, "
+              f"{'all current' if ok else 'OUT OF DATE'}")
+        if not ok:
+            print(f"             {len(changed)} changed or gone, "
+                  f"{len(missing)} tracked but unrecorded")
+            for rel in (changed[:3] + missing[:3]):
+                print(f"             {rel}")
+            print("             run ./verify/make_manifest.sh (after the paper "
+                  "is rebuilt)")
+
+    print(f"\n{npass} passed, {nfail} failed   (pages: {npage or '?'})")
     print("\nNote: '+83' legitimately appears for the nine-resource-unit result"
           "\n(+83.3 % vs +59.5 %); that is a different experiment from the removed"
           "\n1500 us margin claim, which is why it is not in the ABSENT list.")

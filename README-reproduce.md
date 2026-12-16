@@ -40,8 +40,9 @@ energy is flat against schedule tightness and the gradient is invisible.
 scripts/run_seeds10.sh
 ```
 
-Episode-disjoint split, never transition-disjoint: 2,043 training episodes,
-361 held out.
+Episode-disjoint split, never transition-disjoint: 2,045 training episodes
+(85,890 transitions), 361 held out (15,162). Counted from
+`data/datasets/matched_stat_e2[_holdout].npz`, not transcribed.
 
 ## 3. Select checkpoints without touching the network (≈ 3 h)
 

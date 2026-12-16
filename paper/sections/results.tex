@@ -14,13 +14,13 @@ soliciting a station competes with the schedule trying to keep it asleep.
 
 \subsection{Where the extra energy is spent}
 
-Triggers do not simply wake sleeping stations. Mean sleep occupancy---the
-fraction of the control window spent in PHY sleep, averaged over the
-sixteen---differs by under $0.8$ points between the OFDMA arms: stations sleep
+Triggers do not simply wake sleeping stations. Mean sleep occupancy, the
+fraction of the control window spent in PHY sleep averaged over the sixteen
+stations, differs by under $0.8$ points between the OFDMA arms: stations sleep
 just as much, but their awake time costs more.
 
-Per-state traces from an instrumented run---the tuned controller with and
-without the scheduler, differing by $113.7$\,J there---place $69\,\%$
+Per-state traces from an instrumented run (the tuned controller with and
+without the scheduler, which differ by $113.7$\,J there) place $69\,\%$
 of the extra energy in carrier-sense busy and $24\,\%$ in receive, $9\,\%$ in
 transmit, against $-1\,\%$ in idle. A solicited station is awake across the
 trigger, its own transmission and the acknowledgement; the decomposition
@@ -47,9 +47,25 @@ $p = 1.8\times10^{-15}$ on the same pairing. Neither propagates uncertainty
 from resampling training runs. The reduction comes with higher
 mean throughput, $21.13$ against $19.22$\,Mb/s, a backlog proxy lower by
 $102$\,ms ($p = 2.8\times10^{-10}$ paired), and a smaller fraction of decisions
-above three seconds, $0.37$ against $0.41$ ($p = 0.0014$). Its worst fit of ten,
-$108.2$\,J, still beats every other method's best, which is $139.3$\,J.
+above three seconds, $0.37$ against $0.41$ ($p = 0.0014$). Energy falls and
+throughput rises together, so the saving is not traffic traded away:
+Fig.~\ref{fig:pareto} puts all fourteen arms on those two axes and shades the
+region that is better than the tuned controller on both. Its worst fit of ten,
+$108.2$\,J, still beats every other method's best, which is $139.3$\,J, and
+Fig.~\ref{fig:perfit} makes that comparison one fit at a time rather than one
+method at a time.
 
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/fig_results.pdf}
+  \caption{\emph{(a)} Mean station energy per scenario over the $50$ paired
+  evaluation seeds ($90000$--$90049$), $95\,\%$ bootstrap intervals, learned
+  rows averaging ten training runs. \emph{(b)} The schedule IQL selects at each
+  of the $42$ decisions of one stepped-load episode (environment seed $90000$,
+  training seed $42$); dashed line, the load change.}
+  \label{fig:results}
+\end{figure}
 
 \begin{figure}[t]
   \centering
@@ -92,29 +108,19 @@ across-fit standard deviation is $3.2$\,J for IQL and $4.5$ and $3.7$\,J for
 the CQL variants, against $16.8$\,J for DDQN, so across the ten fits trained
 here the choice of fit moved energy by far less than the gap between methods.
 
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=0.78\columnwidth]{figures/fig_results.pdf}
-  \caption{\emph{(a)} Mean station energy per scenario over the $50$ paired
-  evaluation seeds ($90000$--$90049$), $95\,\%$ bootstrap intervals, learned
-  rows averaging ten training runs. \emph{(b)} The schedule IQL selects at each
-  of the $42$ decisions of one stepped-load episode (environment seed $90000$,
-  training seed $42$); dashed line, the load change.}
-  \label{fig:results}
-\end{figure}
-
 \subsection{How often each method enables the scheduler}
 
 The five methods order by energy exactly as they order by how often they enable
-the scheduler---IQL $0\,\%$, dueling DQN$+$CQL $6\,\%$, DQN$+$CQL $7\,\%$,
-DDQN $48\,\%$, behaviour cloning $52\,\%$---the last because the logger chose
-the bit by coin flip and imitating it reproduces that. The two methods that lose
+the scheduler, at $0\,\%$ for IQL, $6\,\%$ for dueling DQN$+$CQL, $7\,\%$ for
+DQN$+$CQL, $48\,\%$ for DDQN and $52\,\%$ for behaviour cloning. The last of
+those is high because the logger chose the bit by coin flip and imitating it
+reproduces that. The two methods that lose
 to the hand-designed rule are the two on the far side of that gap.
 
 Those shares are not uniform dilution. Across the $500$ episodes behind each
-method the CQL variants switch at episode scale---dueling DQN$+$CQL sets the bit
-in $105$, DQN$+$CQL in $138$, holding it a whole episode in some and never
-raising it in the rest---while DDQN sets it in all $500$, inside $[0.14,0.88]$,
+method the CQL variants switch at episode scale. Dueling DQN$+$CQL sets the bit
+in $105$ and DQN$+$CQL in $138$, holding it a whole episode in some and never
+raising it in the rest, while DDQN sets it in all $500$, inside $[0.14,0.88]$,
 and IQL in none. The bit stays state-conditioned here, and the winners' residual
 use is concentrated rather than thin.
 
@@ -124,7 +130,7 @@ that we crippled the scheduler: ns-3 solicits four
 stations per trigger by default, while schedule~11 leaves eight awake and the
 channel admits nine resource units, so at most four of the eight awake stations
 could be solicited in any one trigger, the rest waiting for a later one.
-Raising the limit to nine makes uplink OFDMA worse, not better---$+87.4\,\%$
+Raising the limit to nine makes uplink OFDMA worse, not better, at $+87.4\,\%$
 against the no-OFDMA arm instead of $+62.8\,\%$ under the static schedule, and
 $+83.3\,\%$ instead of $+59.5\,\%$ for the hand-designed controller, both
 $+15\,\%$ on the default at $p = 2\times10^{-15}$ with throughput falling at
@@ -141,8 +147,8 @@ within-distribution load variation, not transfer to unseen traffic.
 
 Both IQL and the tuned controller disable uplink OFDMA, so the gap between them
 cannot come from that bit. Nor is that bit most of the saving. The logs' own
-per-decision energy---$260.9$\,mJ per station with the bit clear, $349.4$ with
-it set---predicts $203.9$\,J over $42$ decisions at the logger's $48\,\%$
+per-decision energy ($260.9$\,mJ per station with the bit clear, $349.4$ with
+it set) predicts $203.9$\,J over $42$ decisions at the logger's $48\,\%$
 share, within $2.5\,\%$ of the measured random-joint arm, and $175.3$\,J for a
 policy that only clears the bit. IQL reaches $103.8$\,J, so of its $95.0$\,J
 advantage over the logging policy the bit is worth $23.5$\,J and the schedule
@@ -166,7 +172,7 @@ per $42$-decision episode, and it alternates between two schedules that are each
 worse alone. In the episode shown it spends $40\,\%$ of decisions on
 schedule~19 and $37\,\%$ on schedule~15; held fixed on the tuning seeds those
 cost $108.3$\,J at $12.74$\,Mb/s and $155.3$\,J at $19.56$\,Mb/s
-respectively---one cheap and slow, the other faster and dearer. Alternating
+respectively, one cheap and slow, the other faster and dearer. Alternating
 between them, IQL reaches $103.8$\,J at $21.13$\,Mb/s, under the cheaper and
 over the faster, so the gain is in the movement rather than either schedule;
 that comparison crosses seed sets. We swept
@@ -186,13 +192,13 @@ $+63.6\,\%$ at $16$ ($95\,\%$ CI $[61.0,66.3]$), $+40.6\,\%$ at $32$
 (Wilcoxon). The attenuation follows the mechanism above: solicitation cost
 scales with the stations a trigger names, their payload with the data those
 carry, so at constant total load a denser deployment fills the nine resource
-units better. Where it would vanish depends on the reading---a linear fit in
-$\log_2 N$ crosses near $160$ stations, a geometric one at $0.64$ per doubling
-never does---so we claim the trend's direction, not a break-even. That the
+units better. Where it would vanish depends on the reading. A linear fit in
+$\log_2 N$ crosses near $160$ stations and a geometric one at $0.64$ per
+doubling never does, so we claim the trend's direction, not a break-even. That the
 decision is density-dependent is the case for scheduling the bit rather than
-fixing it at deployment. Grouping is not neutral---energy spans $56.6\,\%$ of its mean over
+fixing it at deployment. Grouping is not neutral, since energy spans $56.6\,\%$ of its mean over
 the twelve distinct $K=2$ assignments ($p = 4\times10^{-33}$, Friedman blocked
-on seed)---but the one reported here is within $5.7\,\%$ of the best on energy
+on seed), but the one reported here is within $5.7\,\%$ of the best on energy
 per bit ($p = 0.09$), and those better on energy alone halve throughput.
 Shrinking the $5.8$\,ms reservation makes the configuration infeasible, not
 merely worse: of $50$ seeds attempted, $50$, $49$, $6$, $6$ and $0$ completed at
@@ -250,7 +256,7 @@ $-35.6 \to -37.7\,\%$, and DDQN's barely moves ($+33.8 \to +32.8\,\%$), but the
 two CQL variants cross over, $+15.9 \to -12.1\,\%$ and $+16.6 \to -12.6\,\%$
 ($p < 10^{-9}$), as their OFDMA share collapses from $23$ and $25\,\%$ to $7$
 and $6\,\%$. The two that still lose are the two leaving the
-bit set on half their decisions---the mechanism reported elsewhere here, now
+bit set on half their decisions, the mechanism reported elsewhere here, now
 visible across methods. The crossover is not an artefact of averaging fits:
 every one of the $30$ fits behind the three winning methods comes in below the
 hand-designed controller and none of the $20$ behind the two losing ones does,
@@ -266,9 +272,10 @@ $-43.3\,\%$ against the $-37.7\,\%$ on energy alone.
   \includegraphics[width=\columnwidth]{figures/fig_decomposition.pdf}
   \caption{Apportioning the two changes. Re-evaluating the \emph{published}
   checkpoints under the corrected setting, with the training data untouched,
-  moves both CQL variants almost all the way and below the baseline; the matched
-  data adds $2.2$ and $4.2$\,J. For IQL, which never sets the bit, the setting
-  is inert to $0.1$\,J.}
+  moves both CQL variants almost all the way and below the baseline, and the
+  matched data adds $2.2$ and $4.2$\,J. The labelled percentages are the share
+  of each variant's whole move that the setting alone accounts for. For IQL,
+  which never sets the bit, the setting is inert to $0.1$\,J.}
   \label{fig:decomp}
 \end{figure}
 
@@ -290,9 +297,9 @@ induces, not a fixed attribute of the weights. A bound projected from the
 average rescale at the published shares does not predict the re-run, which is
 why we measured it.
 
-\begin{figure*}[t]
+\begin{figure}[t]
   \centering
-  \includegraphics[width=\textwidth]{figures/fig_ablation.pdf}
+  \includegraphics[width=\columnwidth]{figures/fig_ablation.pdf}
   \caption{The reward ablation on four metrics: all five methods retrained on
   the same matched logs and evaluated under the same setting, with only the
   reward replaced by the inherited family's three shipped weightings.
@@ -300,7 +307,7 @@ why we measured it.
   and under all three alternatives only IQL beats the controller. Behaviour
   cloning, which ignores the reward, moves $2.6$\,J across all four.}
   \label{fig:ablation}
-\end{figure*}
+\end{figure}
 
 \emph{The reward is the second condition.} Eq.~\ref{eq:reward} states energy
 separately rather than through the saturated term we inherited, and the cost of
@@ -318,17 +325,15 @@ observed $1.3$--$13.5$\,J, and the weighting labelled \emph{energy} puts the
 most weight there and is the worst on energy. Behaviour cloning is the control:
 ignoring the reward, it spans $2.6$\,J across all four.
 
-\begin{figure*}[t]
+\begin{figure}[t]
   \centering
-  \includegraphics[width=\textwidth]{figures/fig_training.pdf}
+  \includegraphics[width=\columnwidth]{figures/fig_training.pdf}
   \caption{Training progression, mean $\pm$ one standard deviation over the ten
   seeds. IQL holds the highest validation reward throughout. DDQN rises first,
   then collapses near epoch $40$ as its value estimate saturates at the $\pm 50$
-  target clip---the divergence behind its last place in
-  Table~\ref{tab:main}, and the failure the conservatism in the CQL variants and
-  the expectile in IQL exist to prevent.}
+  target clip.}
   \label{fig:training}
-\end{figure*}
+\end{figure}
 
 \emph{Why DDQN fails.} The training curves separate the one method without a
 conservatism mechanism from the other four (Fig.~\ref{fig:training}). DDQN's
@@ -338,9 +343,9 @@ validation reward peaks at $+0.71$ by epoch $6$, turns negative at epoch $35$ an
 settles at $-1.19$. Nothing else approaches the bound: the largest value either
 CQL variant reaches is $8.12$, behaviour cloning $1.39$ and IQL $0.11$, and none
 of those forty runs touches the clip. The arm whose value estimate is by far the
-most optimistic is thus the arm that measures worst---the overestimation the CQL
-penalty and the IQL expectile exist to prevent, and the mechanism behind DDQN's
-last place in Table~\ref{tab:main}. It also shows the ranking is not an artefact
+most optimistic is thus the arm that measures worst, which is the overestimation the
+CQL penalty and the IQL expectile exist to prevent and the mechanism behind
+DDQN's last place in Table~\ref{tab:main}. It also shows the ranking is not an artefact
 of our checkpoint rule: no snapshot of that run was healthy to select.
 
 \emph{Checkpoint selection.} We validate the FQE ranking against the simulator
