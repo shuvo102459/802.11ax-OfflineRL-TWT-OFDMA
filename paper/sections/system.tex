@@ -66,8 +66,9 @@ unchanged for the rest of the paper.
 $\Delta = 20$ beacon intervals, so an episode is $H = 42$ decisions and the
 action chosen at $t$ governs the whole window until $t{+}1$.
 
-\emph{State.} $s_t \in \mathbb{R}^{130}$ holds two network-wide quantities and
-eight per station, listed in Sec.~\ref{sec:method}.
+\emph{State.} $s_t \in \mathbb{R}^{2+8N}$ holds two network-wide quantities and
+eight per station, listed in Sec.~\ref{sec:method}. At the $N = 16$ of our
+scenario that is $130$ dimensions.
 
 \emph{Action.} One action sets the schedule, the grouping and the OFDMA bit
 together,

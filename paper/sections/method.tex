@@ -3,8 +3,9 @@
 
 \subsection{State and reward}
 
-The state is $2 + 16\times 8 = 130$-dimensional. It holds total throughput and a
-proportional-fairness index, then per station throughput, normalised backlog,
+The state is $2 + 8N$-dimensional, or $130$ at our $N = 16$. It holds total
+throughput and a proportional-fairness index, then per station throughput,
+normalised backlog,
 three buffer-occupancy indicators, energy efficiency, drops and energy drawn.
 Rates and indicators are window statistics, counts are deltas over the
 preceding window. No clock is included, though backlog correlates with elapsed

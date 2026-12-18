@@ -74,7 +74,11 @@ IDENTIFYING = [
     ("no author block",       "ahmed selim anwar"),
     ("no first-person self-citation", "our earlier work"),
     ("no affiliation",        "texas state university"),
-    ("no department line",    "department of electrical engineering"),
+    # Marcelo corrected this four times in his v7 annotations: the unit is the
+    # Ingram School of Engineering. Both strings are forbidden, the current one
+    # because it identifies the authors and the old one so it cannot come back.
+    ("no school line",        "ingram school of engineering"),
+    ("no stale department line", "department of electrical engineering"),
     ("no e-mail domain",      "txstate.edu"),
     ("no repository owner",   "shuvo102459"),
 ]
