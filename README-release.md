@@ -123,7 +123,7 @@ results/
     config_vs_data.csv
     reward_ablation.csv
     hand_designed_reference.txt
-  raw-evaluations/            every per-evaluation json, 12,500 of them
+  raw-evaluations/            every per-evaluation json, 12,550 of them
     seeds10_matched/            2,500   Table II
     hand_designed_free_choice/     50   the 166.49 J reference
     seeds10_published_reeval/   2,500   isolation

@@ -1,16 +1,6 @@
 \begin{table*}[t]
 \centering
-\caption{Every scenario on the same $50$ paired evaluation seeds, one
-$42$-decision window, every arm that sets the OFDMA bit service-period aligned
-with the sleep guard disabled. The hand-designed controller is tuned on
-disjoint seeds under a service floor, and \emph{free choice} lets that search
-pick its OFDMA mode, which it picks off. The last three columns test each
-learned method against its $166.5$\,J (Wilcoxon signed-rank, $p$ as bounds).
-\emph{Mean over runs} averages the ten fits per seed. \emph{Oracle} takes each
-method's lowest-energy fit on the seeds it is scored on, and is retrospective.
-\emph{Backlog} is a drain-time proxy, queue bytes over offered rate, not a
-measured latency, and $>$3\,s is the fraction of decisions exceeding it. OFDMA
-is the share of decisions with the scheduler enabled.}
+\caption{Evaluation results across scenarios and offline RL methods.}
 \label{tab:main}
 \footnotesize
 \setlength{\tabcolsep}{4.5pt}

@@ -3,13 +3,29 @@
 
 \input{tables/tab_main}
 
+Table~\ref{tab:main} compares nine non-learned scenarios and five learned
+methods on the same $50$ paired evaluation seeds over one $42$-decision window.
+Every OFDMA-enabled arm uses service-period-aligned triggering with the sleep
+guard disabled. The hand-designed controller is tuned on disjoint seeds under
+a service floor; its free-choice version selects OFDMA off. For learned methods,
+\emph{mean over runs} averages ten fits, while the retrospective \emph{oracle}
+column selects each method's lowest-energy fit on the evaluation seeds and is
+descriptive only. Backlog is a drain-time proxy (queue bytes divided by offered
+rate), not measured latency; $>3$ s is the fraction of decisions exceeding that
+threshold, and OFDMA is the share of decisions with the scheduler enabled.
+
+We isolate OFDMA's energy cost, compare learned policies with the tuned
+controller, test whether adaptation is needed, and examine sensitivity,
+per-class service, and checks on the protocol and learning pipeline.
+
 \subsection{Enabling OFDMA raised energy at every TWT setting tested}
 
-Table~\ref{tab:main} holds three pairs differing only in the OFDMA bit, and
-each time enabling it costs energy, by $+62.8\,\%$ under the static schedule,
-$+33.6\,\%$ under random TWT, $+8.3\,\%$ with TWT off. Throughput falls in
-all three, so this is not a throughput-for-energy trade. The penalty is largest
-where TWT sleeps hardest and smallest where it does not sleep at all.
+Table~\ref{tab:main} holds four pairs differing only in the OFDMA bit.
+Enabling OFDMA costs energy by $+62.8\,\%$ under the static schedule,
+$+33.6\,\%$ under random TWT, $+8.3\,\%$ with TWT off, and
+$+59.5\,\%$ under the hand-designed free-choice controller. Throughput falls
+in all four pairs, so this is not a throughput-for-energy trade. The penalty is
+largest where TWT sleeps hardest and smallest where it does not sleep at all.
 Soliciting a station competes with the schedule trying to keep it asleep.
 
 \subsection{Where the extra energy is spent}
@@ -72,7 +88,7 @@ method at a time.
   \includegraphics[width=\columnwidth]{figures/fig_pareto.pdf}
   \caption{Energy against throughput for all fourteen arms on the same $50$
   paired seeds. The shaded region is everything that uses less energy
-  \emph{and} carries more traffic than the tuned controller. IQL, dueling
+  \emph{and} carries more traffic than the tuned controller. IQL, Dueling
   DQN$+$CQL and DQN$+$CQL all fall inside it, so their saving is not throughput
   traded away. The two CQL variants differ by $0.9$\,J and overlap.}
   \label{fig:pareto}
@@ -223,32 +239,27 @@ classes little ($+1.8$ and $+0.5\,\%$ satisfaction) and costs the two heavy
 ones ($-0.8$ and $-3.5\,\%$ satisfaction, $+11.7$ and $+10.7$\,ms latency). The
 aggregate penalty falls on the stations with the most to send.
 
-\subsection{Validation}
+\subsection{Protocol, reward, and checkpoint checks}
 
-Two settings differed in an earlier version of these results. Both are resolved.
+We close with checks on four choices that could affect the comparisons: trigger
+configuration, training data, reward design, and checkpoint selection.
 
-\emph{One configuration throughout.} Every arm that sets the OFDMA bit, learned
-arms included, is service-period aligned with the guard disabled, as
+\emph{Trigger configuration.} Every arm that sets the OFDMA bit, learned arms
+included, is service-period aligned with the guard disabled, as
 Alg.~\ref{alg:pipeline} specifies. The setting can only matter for arms that set
 the bit, since the guard fires nowhere else. For IQL it is exactly inert, the
 same checkpoint giving $104.8$\,J either way with all $50$ outputs
 byte-identical, while the tuned controller with OFDMA forced on falls
 $293.9 \to 224.6$\,J when aligned ($-23.6\,\%$, $p = 1.8\times10^{-15}$).
 
-\emph{Retrained on scheduler-matched logs.} The original logs predated
-alignment, using naive triggering and the $8$\,ms deferral. Pairing transition by
-transition against a re-collection under the deployed scheduler measures the cost
-($99{,}960$ pairs, none mismatched). Per-decision energy is unchanged where the
-bit is clear ($+0.5\,\%$) and $25.9\,\%$ lower where it is set ($-2041$\,mJ,
-$[-2048,-2034]$, resampled over seeds), so the old logs overcharged OFDMA, the
-direction that biases a learner toward disabling it. Removing the overcharge
-halves the penalty without reversing it. Energy with the bit set exceeds energy
-with it clear by $70.6\,\%$ in the original logs and $33.9\,\%$ in the
-re-collection, on a near-even split ($50.8$ and $50.5\,\%$ of decisions set it,
-the logger drawing uniformly over the $760$ encodings). A third more energy per
-decision, and $0.79$ standard deviations of reward, still stand against the bit,
-so disabling OFDMA belongs to the scenario and not to the logging fault. We
-therefore re-collected
+\emph{Retrained on scheduler-matched logs.} The original logs used naive
+triggering and an $8$\,ms deferral. In $99{,}960$ transition pairs, none
+mismatched. Per-decision energy is unchanged when the OFDMA bit is clear
+($+0.5\,\%$) and $25.9\,\%$ lower when set ($-2041$\,mJ,
+$[-2048,-2034]$, resampled over seeds), so the original logs overcharged
+OFDMA and could bias a learner against it. The penalty falls from $70.6\,\%$
+to $33.9\,\%$ in the recollection, but persists under a near-even split of
+enabled decisions ($50.8$ and $50.5\,\%$). We therefore re-collected
 $2{,}406$ stationary episodes under the deployed scheduler with the ten-decision
 hold ($101{,}052$ transitions) and retrained all five methods on them.
 Table~\ref{tab:main} reports that run. IQL's margin widens,
@@ -279,21 +290,17 @@ $-43.3\,\%$ against the $-37.7\,\%$ on energy alone.
   \label{fig:ablation}
 \end{figure}
 
-\emph{The reward is the second condition.} Eq.~\ref{eq:reward} states energy
-separately rather than through the saturated term we inherited, and the cost of
-that choice is measurable. Retraining all five methods, ten seeds each, on the
-same matched logs and the same setting with only the reward replaced by the
-inherited family's three shipped weightings, $0.25$, $0.35$ and $0.60$ on its
-network term, leaves Eq.~\ref{eq:reward} best for every method that uses the
-reward (Fig.~\ref{fig:ablation}). IQL gives $103.8$ against $108.9$, $111.0$ and $120.1$\,J, DQN$+$CQL $146.4$
-against $178.8$, $182.8$ and $210.0$, dueling DQN$+$CQL $145.5$ against
-$180.3$, $185.7$ and $207.2$. Under all three alternatives only IQL beats the
-tuned controller, so three methods beating it requires the reward as well as the
-common setting. Energy is ordered by weight on the network term, whose energy
-contribution saturates, $\tanh(E/400)$ spanning $0.9976$ to $1.0000$ across the
-observed $1.3$--$13.5$\,J, and the weighting labelled \emph{energy} puts the
-most weight there and is the worst on energy. Behaviour cloning is the control.
-Ignoring the reward, it spans $2.6$\,J across all four.
+\emph{Reward choice.} We retrained all five methods on the matched logs with
+  the same setting, replacing Eq.~\ref{eq:reward} with each of the inherited
+  reward's three network-term weights ($0.25$, $0.35$, $0.60$). Equation~
+  \ref{eq:reward} gives the lowest energy for every method that uses a reward
+  (Fig.~\ref{fig:ablation}): IQL uses $103.8$\,J, versus $108.9$--$120.1$\,J;
+  DQN$+$CQL, $146.4$\,J versus $178.8$--$210.0$\,J; and dueling DQN$+$CQL,
+  $145.5$\,J versus $180.3$--$207.2$\,J. Under each alternative, only IQL
+  beats the controller. The inherited energy term saturates
+  ($\tanh(E/400)=0.9976$--$1.0000$ over $1.3$--$13.5$\,J), which helps explain
+  why its nominally energy-focused weighting performs worst on energy.
+  Behaviour cloning, which ignores reward, varies by only $2.6$\,J.
 
 \begin{figure}[t]
   \centering

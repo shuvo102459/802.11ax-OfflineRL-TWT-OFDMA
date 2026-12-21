@@ -9,7 +9,7 @@ several stations share one transmission. In practice they are configured
 separately and by hand. This work learns a single controller for both, from
 logged data only, and measures the station energy it actually achieves.
 
-The paper is [`paper/main.pdf`](paper/main.pdf), ten pages.
+The paper is [`paper/main.pdf`](paper/main.pdf), nine pages (the current SECON limit).
 
 ## What we found
 
@@ -53,7 +53,7 @@ python3 verify/check_claims.py       # every number printed in the paper
 python3 verify/check_data_claims.py  # the dataset statistics behind them
 ```
 
-The first reads the built PDF and checks 115 claims, including a list of
+The first reads the built PDF and runs 141 claim checks, including a list of
 retracted phrasings that must *not* appear. The second recomputes the reward
 statistics and correlations straight from the `.npz` datasets. Both need only
 Python and NumPy, simulate nothing, and finish in seconds.
@@ -81,9 +81,10 @@ To rebuild the paper from the frozen results:
 ./run_all.sh --paper-only
 ```
 
-To run the whole study from scratch, start with `README-reproduce.md`. It takes
-roughly 70 hours on eight cores, and every stage is resumable, because an ns-3
-worker can die without the runner noticing.
+The original simulation pipeline is archived in a sibling working tree and is
+not included in this release. `README-reproduce.md` explains this boundary and
+points to the reproducible paper-only workflow. Re-running the ns-3 study requires
+that archived source tree and its original environment.
 
 ## One thing worth reading first
 

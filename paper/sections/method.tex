@@ -102,19 +102,22 @@ held-out episode starts and validate that ranking against the simulator.
 \small
 \begin{algorithmic}[1]
 \STATE \textbf{Collect} $\mathcal{D}$: every $10$th decision draw
-       $a \sim \mathrm{Unif}(760)$; each decision apply the action in force for
-       one window and log $(s,a,r,s')$
+       $a \sim \mathrm{Unif}(760)$; hold it for $10$ windows and log each
+       $(s,a,r,s')$
 \STATE \textbf{Split} $\mathcal{D}$ by episode into $\mathcal{D}_{\mathrm{tr}}, \mathcal{D}_{\mathrm{ho}}$
 \FOR{each algorithm $m$ and seed $\sigma \in \{42..51\}$}
   \STATE $\theta_{m,\sigma} \leftarrow$ train $m$ on $\mathcal{D}_{\mathrm{tr}}$, snapshot every $50$ epochs
-  \STATE $k^\star \leftarrow \arg\max_k \mathrm{FQE}(\theta^{(k)}_{m,\sigma}; \mathcal{D}_{\mathrm{tr}}, \mathcal{D}_{\mathrm{ho}})$
-         \COMMENT{no simulator}
+  \STATE $k^\star \leftarrow$ highest FQE snapshot; fit on
+         $\mathcal{D}_{\mathrm{tr}}$, score at starts in
+         $\mathcal{D}_{\mathrm{ho}}$ \COMMENT{no simulator}
 \ENDFOR
 \STATE \textbf{Deploy} $\theta^{(k^\star)}$: each decision, take
       $a_t = \pi_m(s_t)$, decode $(b_t, s^{\mathrm{sched}}_t, g_t)$, and if
       $b_t$ solicit only stations whose service period can still hold a whole
-      exchange \COMMENT{$\pi_m$: $\arg\max_a Q$ for the value-based methods,
+      exchange \COMMENT{$\pi_m$: $\arg\max_a Q$ for value methods;
       $\arg\max_a \mathrm{softmax}(f_\phi(s))$ for BC}
+\STATE \textbf{Evaluate} frozen policies in ns-3 on the separate $50$ paired
+       seeds; measure energy, throughput and backlog
 \end{algorithmic}
 \end{algorithm}
 
