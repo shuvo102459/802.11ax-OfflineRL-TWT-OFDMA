@@ -10,7 +10,7 @@ simulation in total, and between them they changed what the paper claims:
 | | what it ran | answer |
 |---|---|---|
 | **isolation run** | the *published* checkpoints re-evaluated under the corrected setting, training data untouched | the Table II crossover is the **evaluation setting** (92–95 %), not the matched data |
-| **reward ablation** | all five methods × 10 seeds × 3 inherited reward weightings | **only Eq. (1)** puts three methods below the hand-designed controller |
+| **reward ablation** | all five methods × 10 seeds × 3 prior reward weightings | **only Eq. (2)** puts three methods below the hand-designed controller |
 
 Reference throughout: the hand-designed controller with free choice of OFDMA
 mode, **166.49 J** over a 42-decision window, 50 paired seeds (90000–90049).
@@ -78,7 +78,7 @@ not predict a re-run — see the caveat section.
 Same data, same setting, **only the reward changed.** `w_net` is the weight on
 the inherited family's network term.
 
-| method | **Eq. (1)** | `w_net`=0.25 | `w_net`=0.35 | `w_net`=0.60 |
+| method | **Eq. (2)** | `w_net`=0.25 | `w_net`=0.35 | `w_net`=0.60 |
 |---|---|---|---|---|
 | IQL | **103.8** | 108.9 | 111.0 | 120.1 |
 | DQN+CQL | **146.4** | 178.8 | 182.8 | 210.0 |
@@ -86,10 +86,10 @@ the inherited family's network term.
 | BC | 222.1 | 221.2 | 221.4 | 219.5 |
 | DDQN | 221.1 | 227.6 | 229.1 | 230.0 |
 
-- **Eq. (1) is best for every method that uses the reward**, monotone in `w_net`
+- **Eq. (2) is best for every method that uses the reward**, monotone in `w_net`
   for four of five.
 - **Under all three inherited weightings only IQL beats the controller — 1 of 5,
-  against 3 of 5 under Eq. (1).** Three methods winning therefore requires the
+  against 3 of 5 under Eq. (2).** Three methods winning therefore requires the
   reward *and* the common setting. Two conditions, not one.
 - Energy is ordered by weight on a term whose energy contribution **saturates**:
   `tanh(E/400)` spans 0.9976 to 1.0000 across the observed 1.3–13.5 J. The
@@ -157,7 +157,7 @@ figures/
 
 data/
   datasets/                   the training data, reward baked in
-    matched_stat_e2[_holdout].npz        Eq. (1)
+    matched_stat_e2[_holdout].npz        Eq. (2)
     preset_{balanced,energy,throughput}[_holdout].npz
 
 code/
@@ -280,8 +280,8 @@ since a retracted phrase broken across a line would otherwise have slipped past.
 
 1. **The inherited rewards are nearly blind to station energy.** Correlation
    between reward and station energy is −0.033, −0.007 and −0.059 for the three
-   weightings, against **−0.338** for Eq. (1) — 5.7× to 52× stronger. So
-   `reward_ablation.csv` is a **justification for Eq. (1)**, not a reward-weight
+   weightings, against **−0.338** for Eq. (2) — 5.7× to 52× stronger. So
+   `reward_ablation.csv` is a **justification for Eq. (2)**, not a reward-weight
    sensitivity analysis — a sweep over weights that cannot see energy measures
    the saturation, not the weighting.
 
@@ -302,7 +302,7 @@ since a retracted phrase broken across a line would otherwise have slipped past.
    of the trajectory the setting induces. That text has been removed from the
    paper and is now forbidden by `check_claims.py`.
 
-4. **The Eq. (1) datasets carry no energy column.** `matched_stat_e2*.npz` has
+4. **The Eq. (2) datasets carry no energy column.** `matched_stat_e2*.npz` has
    `states, actions, next_states, dones, episode_ids, rewards, r_*_orig` and no
    `energy_mj`, so the correlations above cannot be checked from them directly.
    The preset datasets do carry it and are **row-identical** — same `states`,

@@ -10,7 +10,8 @@ $T_{\mathrm{BI}} = 102.4$\,ms. All traffic is uplink.
 Stations belong to four device classes, four each, representing mixed traffic.
 The classes are a low-rate IoT sensor, a video camera, a voice assistant and a
 video streamer. They offer $0.058$, $2.037$, $0.030$ and $3.400$\,Mb/s
-respectively, for $22.1$\,Mb/s in aggregate. The access point acts once every
+respectively, for $22.1$\,Mb/s in baseline aggregate load before the mid-episode
+load steps listed in Table~\ref{tab:config}. The access point acts once every
 $\Delta = 20$ beacon intervals, or $2.048$\,s, giving $42$ decisions per
 episode.
 
@@ -33,7 +34,7 @@ encodings therefore realise $400$ distinct configurations.
   \caption{\emph{Top:} one beacon interval under a two-group TWT schedule.
   \emph{Bottom:} a trigger exchange on its own scale. A solicited station must
   remain awake throughout, receiving and then transmitting its reply. The
-  shaded box marks the $5.8$\,ms the scheduler reserves before admitting an
+  orange box marks the $5.8$\,ms the scheduler reserves before admitting an
   exchange (trigger, two short interframe spaces, a maximum-duration
   trigger-based PPDU and the acknowledgement), which is what makes uplink OFDMA
   compete with the schedule for awake time.}

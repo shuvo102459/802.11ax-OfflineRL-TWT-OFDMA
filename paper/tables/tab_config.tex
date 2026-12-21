@@ -11,7 +11,7 @@
 stations & $16$ & four device classes, four each \\
 channel & $20$\,MHz & 802.11ax, single BSS \\
 STAs per trigger & $4$ & ns-3 default; $20$\,MHz fits $9$ \\
-CCA-busy current & $273$\,mA & ns-3 default; TX/RX $232/66$ \\
+CCA-busy current & $273$\,mA & ns-3 default; TX/RX $232/66$\,mA \\
 beacon interval & $102.4$\,ms & \\
 decision interval $\Delta$ & $20$\,BI $=2.048$\,s & $42$ decisions per episode \\
 episode length & $86$\,s & \\
@@ -43,7 +43,7 @@ training seeds & $42$--$51$ & ten independent fits per \\
 \multicolumn{3}{l}{\emph{Selection and evaluation}} \\
 \midrule
 model selection & FQE, $3\times10^4$ iters & episode-disjoint holdout \\
-convergence gate & none & see Section~\ref{sec:results} \\
+convergence gate & disabled & see Sec.~\ref{sec:validation} \\
 evaluation seeds & $50$ shared & disjoint from training \\
 heuristic tuning seeds & $15$ & $80000$--$80014$, disjoint \\
 \bottomrule

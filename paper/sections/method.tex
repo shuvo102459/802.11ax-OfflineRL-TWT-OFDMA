@@ -16,7 +16,7 @@ contributes $r_i$, a weighted sum of $\tanh$-scaled throughput, energy
 efficiency and energy, a bonus for low buffer occupancy and a duty-cycle
 penalty. Then $r_{\mathrm{sum}} = \sum_i r_i$ over stations active in the window
 and $r_{\mathrm{fair}}$ is Jain's index over $\{r_i\}$. Energy enters
-separately and explicitly, replacing the saturated term we inherited:
+separately and explicitly, replacing the saturated term in~\cite{maksud2026drltwt}:
 \begin{equation}
 r = 0.30\,z\!\left(-\tanh\frac{E}{E^{*}}\right) + 0.55\,z(r_{\mathrm{sum}})
     + 0.15\,z(r_{\mathrm{fair}}),
@@ -37,8 +37,9 @@ cannot drop out of the measure. This is a weighted surrogate, not a constrained
 optimisation. Throughput is an evaluation criterion, not a guaranteed floor on
 the learned policy.
 
-One defect is inherited and we flag it. Here $r_{\mathrm{fair}}$ is Jain's
-index over the \emph{signed} $r_i$, and Jain's index is bounded in $[1/n,1]$
+The fairness term in~\cite{maksud2026drltwt} has a defect. Here
+$r_{\mathrm{fair}}$ is Jain's index over the \emph{signed} $r_i$, and Jain's
+index is bounded in $[1/n,1]$
 only for nonnegative arguments. Logged values reach $-0.067$ and fall below
 $1/n$ on $6.9\,\%$ of transitions, where the quantity is not a fairness index at
 all. Jain's index over demand satisfaction is the corrected basis, and
@@ -59,7 +60,7 @@ consistent with behaviour cloning's weak performance here. Splits are by
 episode, never by transition, at $2{,}045$ training ($85{,}890$
 transitions) and $361$ held out ($15{,}162$). All $2{,}406$ episodes attempted
 returned data and all ran the full $42$ decisions, so none is dropped,
-truncated or filtered on. We train behaviour cloning, DQN+CQL,
+truncated, or filtered out. We train behaviour cloning, DQN+CQL,
 Double DQN, dueling DQN+CQL and
 IQL~\cite{kumar2020cql,vanhasselt2016ddqn,kostrikov2022iql} at ten
 initialisations each. Ours is the discrete-action IQL, with expectile
@@ -71,7 +72,7 @@ copies sit on the opposite sides. Our Bellman target is
 $r + \gamma V_{\bar\psi}(s')$ and our expectile regression fits $V_\psi$ to the
 online $Q_\theta$, where that work uses the online $V_\psi$ in the target and
 the copy $Q_{\bar\theta}$ in the regression. These are variants, not
-equivalents. A finite action set makes the maximisation cheap, it does not
+equivalents. A finite action set makes the maximisation cheap, but it does not
 bound the extrapolation error on state--action pairs the logs cover thinly.
 
 Every method uses two hidden layers of $128$ units with Adam at
@@ -114,8 +115,7 @@ held-out episode starts and validate that ranking against the simulator.
 \STATE \textbf{Deploy} $\theta^{(k^\star)}$: each decision, take
       $a_t = \pi_m(s_t)$, decode $(b_t, s^{\mathrm{sched}}_t, g_t)$, and if
       $b_t$ solicit only stations whose service period can still hold a whole
-      exchange \COMMENT{$\pi_m$: $\arg\max_a Q$ for value methods;
-      $\arg\max_a \mathrm{softmax}(f_\phi(s))$ for BC}
+      exchange \COMMENT{greedy value; BC argmax}
 \STATE \textbf{Evaluate} frozen policies in ns-3 on the separate $50$ paired
        seeds; measure energy, throughput and backlog
 \end{algorithmic}

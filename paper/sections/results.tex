@@ -21,9 +21,9 @@ per-class service, and checks on the protocol and learning pipeline.
 \subsection{Enabling OFDMA raised energy at every TWT setting tested}
 
 Table~\ref{tab:main} holds four pairs differing only in the OFDMA bit.
-Enabling OFDMA costs energy by $+62.8\,\%$ under the static schedule,
-$+33.6\,\%$ under random TWT, $+8.3\,\%$ with TWT off, and
-$+59.5\,\%$ under the hand-designed free-choice controller. Throughput falls
+Enabling OFDMA raises energy by $62.8\,\%$ under the static schedule,
+$33.6\,\%$ under random TWT, $8.3\,\%$ with TWT off, and
+$59.5\,\%$ under the hand-designed free-choice controller. Throughput falls
 in all four pairs, so this is not a throughput-for-energy trade. The penalty is
 largest where TWT sleeps hardest and smallest where it does not sleep at all.
 Soliciting a station competes with the schedule trying to keep it asleep.
@@ -114,8 +114,9 @@ training randomness. Dueling DQN$+$CQL is $12.6\,\%$ better than the rule
 ($p = 2.5\times10^{-10}$) and DQN$+$CQL $12.1\,\%$ better
 ($p = 1.6\times10^{-10}$), while DDQN and behaviour cloning remain $32.8$ and
 $33.4\,\%$ worse. The two CQL variants improve under the retrospective
-\emph{oracle} column as well, to $-16.0$ and $-16.3\,\%$, so unlike in our
-earlier logs their result no longer depends on choosing the fit by its outcome.
+\emph{oracle} column, to $-16.0$ and $-16.3\,\%$. Their mean-over-runs gains
+already beat the rule, so the conclusion does not depend on an evaluation-
+selected fit.
 The column is reported for completeness, and a retrospective choice still
 supports no confirmatory claim.
 
@@ -178,7 +179,7 @@ those on the untouched evaluation seeds.
 
 None matches IQL. At a measured episode energy we cannot distinguish from
 IQL's ($p = 0.12$, which bounds rather than establishes equality) the best fixed
-schedule moves $12.62$\,Mb/s against $21.13$, $64.5\,\%$ less. At IQL's
+schedule moves $12.62$\,Mb/s against $21.13$, $40.3\,\%$ less. At IQL's
 throughput the best costs $179.1$\,J against $103.8$. One is beaten on both axes at once ($145.4$\,J, $17.93$\,Mb/s), and
 on tuning seeds none of the twenty comes within $10\,\%$ of IQL's energy at
 $90\,\%$ of its throughput.
@@ -188,7 +189,7 @@ per $42$-decision episode, and it alternates between two schedules that are each
 worse alone. In the episode shown it spends $40\,\%$ of decisions on
 schedule~19 and $37\,\%$ on schedule~15. Held fixed on the tuning seeds those
 cost $108.3$\,J at $12.74$\,Mb/s and $155.3$\,J at $19.56$\,Mb/s
-respectively, one cheap and slow, the other faster and dearer. Alternating
+respectively, one cheap and slow, the other faster and costlier. Alternating
 between them, IQL reaches $103.8$\,J at $21.13$\,Mb/s, under the cheaper and
 over the faster, so the gain is in the movement rather than either schedule. That comparison
 crosses seed sets. We swept
@@ -203,7 +204,8 @@ compare the static schedule with and without the bit, and the hand-designed
 controller. No learned policy was retrained or re-evaluated at $32$ or $64$
 stations, so IQL's advantage is claimed only at $16$.
 Stations at constant total load attenuate it without reversing it. The penalty
-is $+63.6\,\%$ at $16$ ($95\,\%$ CI $[61.0,66.3]$), $+40.6\,\%$ at $32$
+is $+63.6\,\%$ at $16$ (paired per-seed mean; Sec.~VI-A uses arm means,
+$+62.8\,\%$; $95\,\%$ CI $[61.0,66.3]$), $+40.6\,\%$ at $32$
 ($[38.7,42.6]$), $+26.5\,\%$ at $64$ ($[25.0,28.3]$), all $p<10^{-14}$
 (Wilcoxon). The attenuation follows the mechanism above. Solicitation cost
 scales with the stations a trigger names, their payload with the data those
@@ -240,6 +242,7 @@ ones ($-0.8$ and $-3.5\,\%$ satisfaction, $+11.7$ and $+10.7$\,ms latency). The
 aggregate penalty falls on the stations with the most to send.
 
 \subsection{Protocol, reward, and checkpoint checks}
+\label{sec:validation}
 
 We close with checks on four choices that could affect the comparisons: trigger
 configuration, training data, reward design, and checkpoint selection.
@@ -247,21 +250,25 @@ configuration, training data, reward design, and checkpoint selection.
 \emph{Trigger configuration.} Every arm that sets the OFDMA bit, learned arms
 included, is service-period aligned with the guard disabled, as
 Alg.~\ref{alg:pipeline} specifies. The setting can only matter for arms that set
-the bit, since the guard fires nowhere else. For IQL it is exactly inert, the
-same checkpoint giving $104.8$\,J either way with all $50$ outputs
-byte-identical, while the tuned controller with OFDMA forced on falls
-$293.9 \to 224.6$\,J when aligned ($-23.6\,\%$, $p = 1.8\times10^{-15}$).
+the bit, since the guard fires nowhere else. One IQL fit (training seed $42$)
+gives $104.8$\,J in both runs; all $50$ outputs are byte-identical because it
+disables OFDMA. Separately, aligning the controller with fixed $3400/2700$
+thresholds lowers energy $293.9$ to $224.6$\,J ($-23.6\,\%$,
+$p = 1.8\times10^{-15}$). Table~\ref{tab:main} retunes them to $3100/2200$;
+that OFDMA-on arm measures $265.5$\,J.
 
-\emph{Retrained on scheduler-matched logs.} The original logs used naive
-triggering and an $8$\,ms deferral. In $99{,}960$ transition pairs, none
-mismatched. Per-decision energy is unchanged when the OFDMA bit is clear
-($+0.5\,\%$) and $25.9\,\%$ lower when set ($-2041$\,mJ,
+\emph{Data-collection mismatch diagnostic.} The original logs used naive
+triggering and an $8$\,ms deferral, which overcharged OFDMA. In $99{,}960$
+transition pairs (none mismatched), per-decision energy is unchanged with the
+bit clear ($+0.5\,\%$) and $25.9\,\%$ lower when set ($-2041$\,mJ,
 $[-2048,-2034]$, resampled over seeds), so the original logs overcharged
 OFDMA and could bias a learner against it. The penalty falls from $70.6\,\%$
-to $33.9\,\%$ in the recollection, but persists under a near-even split of
-enabled decisions ($50.8$ and $50.5\,\%$). We therefore re-collected
+in the original logs to $33.9\,\%$ in the re-collection. In the matched
+training split, the mean reward for OFDMA-on decisions is $0.79$ standard
+deviations below the OFDMA-off mean; enabled decisions remain near half
+($50.8$ and $50.5\,\%$ in original and matched logs). We re-collected
 $2{,}406$ stationary episodes under the deployed scheduler with the ten-decision
-hold ($101{,}052$ transitions) and retrained all five methods on them.
+hold ($101{,}052$ transitions) and retrained all five methods.
 Table~\ref{tab:main} reports that run. IQL's margin widens,
 $-35.6 \to -37.7\,\%$, and DDQN's barely moves ($+33.8 \to +32.8\,\%$), but the
 two CQL variants cross over, $+15.9 \to -12.1\,\%$ and $+16.6 \to -12.6\,\%$
@@ -283,7 +290,7 @@ $-43.3\,\%$ against the $-37.7\,\%$ on energy alone.
   \includegraphics[width=\columnwidth]{figures/fig_ablation.pdf}
   \caption{The reward ablation on four metrics. All five methods retrained on
   the same matched logs and evaluated under the same setting, with only the
-  reward replaced by the inherited family's three shipped weightings.
+  reward replaced by the three network-term weightings in~\cite{maksud2026drltwt}.
   Eq.~\ref{eq:reward} is best on energy for every method that uses the reward,
   and under all three alternatives only IQL beats the controller. Behaviour
   cloning, which ignores the reward, moves $2.6$\,J across all four.}
@@ -291,16 +298,17 @@ $-43.3\,\%$ against the $-37.7\,\%$ on energy alone.
 \end{figure}
 
 \emph{Reward choice.} We retrained all five methods on the matched logs with
-  the same setting, replacing Eq.~\ref{eq:reward} with each of the inherited
-  reward's three network-term weights ($0.25$, $0.35$, $0.60$). Equation~
-  \ref{eq:reward} gives the lowest energy for every method that uses a reward
-  (Fig.~\ref{fig:ablation}): IQL uses $103.8$\,J, versus $108.9$--$120.1$\,J;
-  DQN$+$CQL, $146.4$\,J versus $178.8$--$210.0$\,J; and dueling DQN$+$CQL,
-  $145.5$\,J versus $180.3$--$207.2$\,J. Under each alternative, only IQL
-  beats the controller. The inherited energy term saturates
-  ($\tanh(E/400)=0.9976$--$1.0000$ over $1.3$--$13.5$\,J), which helps explain
-  why its nominally energy-focused weighting performs worst on energy.
-  Behaviour cloning, which ignores reward, varies by only $2.6$\,J.
+the setting fixed, replacing Eq.~\ref{eq:reward} with the three network-term
+weightings from~\cite{maksud2026drltwt}. Equation~\ref{eq:reward} is best on
+energy for every method that uses the reward (Fig.~\ref{fig:ablation}): IQL is
+$103.8$\,J against $108.9$, $111.0$ and $120.1$\,J; DQN$+$CQL is $146.4$\,J
+against $178.8$, $182.8$ and $210.0$\,J; and dueling DQN$+$CQL is $145.5$\,J
+against $180.3$, $185.7$ and $207.2$\,J. Under all three alternatives, only
+IQL beats the controller, so the CQL crossover requires the reward as well as
+the matched logs. The baseline reward's energy term saturates
+($\tanh(E/400)=0.9976$--$1.0000$ over $1.3$--$13.5$\,J), and the weighting
+labelled \emph{energy} is the worst on energy. Behaviour cloning is the control;
+because it ignores reward, it spans $2.6$\,J across all four.
 
 \begin{figure}[t]
   \centering
@@ -344,8 +352,7 @@ one run rather than a significance test. The FQE-best snapshot is also the
 simulator-best. This validates ranking \emph{within} a run, not the choice
 among runs.
 
-Four instrumentation faults materially affected earlier evaluations and none
-of them showed in an aggregate statistic. They were a convergence gate that
-discarded a sound checkpoint ranking ($6.5\,\%$ energy), a saturated reward
-energy term ($13.3$\,J), mismatched measurement windows, and the deferral
-above.
+Four evaluation pitfalls can distort results while remaining invisible in
+aggregate statistics: a convergence gate that discarded a sound checkpoint
+ranking ($6.5\,\%$ energy), a saturated reward energy term ($13.3$\,J),
+mismatched measurement windows, and the trigger deferral above.

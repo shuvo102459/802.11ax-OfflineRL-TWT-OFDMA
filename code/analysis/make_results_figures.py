@@ -101,7 +101,7 @@ def fig_pareto(tdir, out):
     # label only the scenarios the argument needs; the four random/static
     # low-throughput points are named once as a group instead of four times.
     LBL = {"No TWT, no OFDMA": (0, 7, "center"), "OFDMA only": (-4, -10, "right"),
-           "Static TWT": (4, 4, "left"), "Hand-designed, on": (6, -2, "left"),
+           "Static TWT": (4, 4, "left"), "Hand-designed, on": (6, 10, "left"),
            "Hand-designed, free": (0, -13, "center")}
     for nm, x, y, _ in BASELINES:
         if nm not in LBL:
@@ -161,7 +161,8 @@ def fig_perfit(tdir, out):
     ax.axvspan(152.98, 193.54, color=OK["grey"], alpha=0.07, zorder=0)
     ax.annotate("no fit of any method\nlands in this 40.6 J gap",
                 xy=(173, -0.95), fontsize=5.8, color=OK["grey"], ha="center",
-                va="center")
+                va="center", bbox=dict(facecolor="white", edgecolor="none",
+                                        alpha=0.92, pad=1.5))
     ax.text(H - 2.5, 4.75, "hand-designed", fontsize=6.2, color=OK["grey"],
             ha="right")
     ax.set_yticks(range(len(ORDER)))
@@ -183,7 +184,7 @@ def fig_ablation(tdir, out):
     mat, H = rows(tdir, "table2_matched")
     pre = {q: rows(tdir, f"table_preset_{q}")[0]
            for q in ("throughput", "balanced", "energy")}
-    rw = [("Eq. (1)", {a: mat[a] for a in mat}, OK["blue"]),
+    rw = [("Eq. (2)", {a: mat[a] for a in mat}, OK["blue"]),
           (r"inh. $w_{net}$=0.25", pre["throughput"], OK["green"]),
           (r"inh. $w_{net}$=0.35", pre["balanced"], OK["orange"]),
           (r"inh. $w_{net}$=0.60", pre["energy"], OK["red"])]

@@ -12,42 +12,31 @@ exchange~\cite{kotagiri2021distributed,han2024multiagent}. Both can reduce stati
 treats their configuration as a scheduling problem of its
 own~\cite{busacca2026twt,liu2025priority}.
 
-The two mechanisms are normally configured in isolation. TWT studies fix the
-OFDMA setting, and OFDMA studies fix or ignore the sleep
-schedule~\cite{karaca2020joint,noh2024joint}. Yet they compete for the same
-resource. A trigger frame is only useful to a station awake to receive it, so
-every OFDMA round draws on the airtime and the radio states TWT is trying to
-conserve.
+The mechanisms are usually configured in isolation: TWT studies fix OFDMA,
+while OFDMA studies fix or ignore the sleep schedule~\cite{karaca2020joint,noh2024joint}.
+Yet they compete for airtime: a trigger helps only stations awake to receive it.
 
-No single setting serves a whole cell. A basic service set carries mixed
+No single setting serves the whole cell. A basic service set carries mixed
 traffic, with latency-sensitive video, periodic telemetry and voice
 together~\cite{yang2021twt,tan2024drl}, and a schedule tuned for light
 telemetry is wasteful under a video burst. A controller must adapt, which
 raises how it should be obtained.
 
-A hand-coded rule is cheap to run but needs an expert to tune, and is unlikely
-to stay optimal away from the conditions it was tuned for. An idealised online
-learner could in principle track the optimum instant by instant, but it must
-explore on the live network, and exploration costs latency and risks service
-degradation~\cite{wydmanski2021contention,yang2024offline}.
+A hand-coded rule is cheap but needs expert tuning. An online learner must
+explore on the live network, risking added latency and service degradation
+~\cite{wydmanski2021contention,yang2024offline}.
 
-Offline reinforcement learning avoids both
-costs~\cite{levine2020offline}. A policy is trained from an already-collected
-dataset and never acts on the network while learning, so it needs neither
-exploration nor expert-labelled actions, though the state features, reward and
-action catalogue remain design choices. The price is
-distribution shift, for which conservative value estimation is the standard
-remedy~\cite{kumar2020cql,kostrikov2022iql}. Its wireless applications
-concentrate on cellular resource
-management~\cite{yang2024offline,eldeeb2026marl}, leaving Wi-Fi power save
-largely unexamined.
+Offline reinforcement learning trains from collected data without network
+exploration or expert-labelled actions~\cite{levine2020offline}. State,
+reward and action design remain open choices, and conservative value estimation
+addresses distribution shift~\cite{kumar2020cql,kostrikov2022iql}. Wireless
+applications focus on cellular resource management~\cite{yang2024offline,eldeeb2026marl};
+Wi-Fi power save remains largely unexamined.
 
-We apply it to joint TWT and OFDMA control. Once per decision window the
-access point selects a TWT schedule, a station-to-group assignment and whether
-uplink OFDMA is enabled, a 760-way discrete action. Making the OFDMA bit part
-of the action rather than a property of the run is what makes the problem joint.
-Five offline algorithms are trained on $101{,}052$ transitions logged in ns-3.44
-and compared against hand-designed and non-adaptive baselines.
+We study joint TWT and OFDMA control: every decision selects a TWT schedule,
+station grouping and OFDMA state from $760$ actions. Five offline algorithms
+train on $101{,}052$ ns-3.44 transitions and are compared with hand-designed
+and non-adaptive baselines.
 
 Our contributions are the following.\footnote{\ifanon Code, the ns-3 scenario
 and the frozen results that generate every table and figure will be released
@@ -65,11 +54,10 @@ better static one.
 raises energy at every TWT configuration tested, and that a learned policy and
 an independent coordinate search both disable it when free to choose.
 \item A service-period-aligned trigger scheduler that solicits a station only
-while its service period can contain the whole exchange, removing a race in
-which a solicited station sleeps before replying and halving the measured cost
-of uplink OFDMA.
+while its service period can contain the whole exchange, removing a race
+condition in which a solicited station sleeps before replying and halving the
+measured cost of uplink OFDMA.
 \end{itemize}
 
-The rest of the paper is organised as follows. Sections~II--V review related
-work, define the system and method, and give the experimental setup. Section~VI
-presents the results and validation checks; Section~VII concludes.
+Sections~II--V cover related work, the system, method and setup; Section~VI
+presents results and validation, and Section~VII concludes.

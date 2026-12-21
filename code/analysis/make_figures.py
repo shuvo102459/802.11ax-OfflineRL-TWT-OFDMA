@@ -136,7 +136,7 @@ def fig_reward(tdir, out):
            for p in ("throughput", "balanced", "energy")}
     mat, hand = rows(os.path.join(tdir, "table2_matched.json"))
     fig, ax = plt.subplots(figsize=(DCOL, 3.4) if WIDE else (COL, 2.6))
-    series = [("Eq. (1), energy stated separately", {a: mat[a]["E"] for a in mat},
+    series = [("Eq. (2), energy stated separately", {a: mat[a]["E"] for a in mat},
                OK["blue"], "D"),
               (r"inherited, $w_{net}=0.25$", {a: pre["throughput"][0][a]["E"] for a in ORDER},
                OK["green"], "o"),
@@ -155,7 +155,7 @@ def fig_reward(tdir, out):
                     xy=(218.5, ORDER.index("bc")), xytext=(150, ORDER.index("bc")),
                     fontsize=7.5, color=OK["grey"], ha="left", va="center",
                     arrowprops=dict(arrowstyle="-", color=OK["grey"], lw=0.7))
-    style(ax, hand, "Only Eq. (1) puts three methods below the hand-designed controller")
+    style(ax, hand, "Only Eq. (2) puts three methods below the hand-designed controller")
     ax.text(hand - 3, -0.68, "hand-designed free choice" if WIDE else "hand-designed",
             fontsize=7.5 if WIDE else 6.5, color=OK["grey"], ha="right",
             va="center")

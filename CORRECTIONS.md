@@ -25,14 +25,14 @@ last. DQN+CQL's 95 % was unaffected — it is 95.19 % either way.
 
 | reward | was | **is** |
 |---|---|---|
-| Eq. (1), energy-v2 | −0.418 | **−0.338** |
+| energy-v2 reward (Eq. (2) in the current paper) | −0.418 | **−0.338** |
 | inherited `balanced` | −0.018 | **−0.033** |
 | inherited `energy` | +0.024 | **−0.007** |
 | inherited `throughput` | −0.051 | **−0.059** |
 
 The original figures could not be reproduced on any slice of the shipped data —
 train, holdout or both give the corrected values. **The qualitative claim is
-unaffected**: all three inherited rewards remain under |0.06| while Eq. (1) is
+unaffected**: all three prior rewards remain under |0.06| while Eq. (2) is
 5.7× to 52× stronger, so the saturation argument stands exactly as written.
 `verify/check_data_claims.py` now pins all four, and passes 12/12.
 
